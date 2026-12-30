@@ -7,6 +7,8 @@ TASKS=(
     "mirrors|Update mirrors (reflector)|update_reflector|0"
     "keys|Repair pacman keys|repair_pacman_keys|0"
     "system|Update system & AUR (paru)|update_system|1"
+    "spicetify|Update and reapply Spicetify (Spotify)|update_spicetify|1"
+    "betterdiscord|Update and reapply BetterDiscord|update_betterdiscord|1"
     "npm|Update npm packages|update_npm|0"
     "uv|Update uv tools|update_uv_tools|0"
     "pipx|Update pipx tools|update_pipx|0"

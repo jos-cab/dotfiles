@@ -132,6 +132,8 @@ update_pipx() {
 run_updates() {
     section "UPDATES"
     update_system || true
+    update_spicetify || true
+    update_betterdiscord || true
     update_npm || true
     update_uv_tools || true
     update_pipx || true

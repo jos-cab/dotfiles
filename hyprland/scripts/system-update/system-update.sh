@@ -14,6 +14,8 @@ source "$SCRIPT_DIR/lib/common.sh"
 source "$SCRIPT_DIR/lib/checks.sh"
 # shellcheck source=lib/updates.sh
 source "$SCRIPT_DIR/lib/updates.sh"
+# shellcheck source=lib/apps.sh
+source "$SCRIPT_DIR/lib/apps.sh"
 # shellcheck source=lib/cleanup.sh
 source "$SCRIPT_DIR/lib/cleanup.sh"
 # shellcheck source=lib/menu.sh
@@ -38,7 +40,7 @@ Usage: $(basename "$0") [option]
 Options:
   (no args)        selectable task menu
   --all, -a        run everything (pre-flight + update + post-flight + cleanup)
-  --update, -u     full updates (paru, npm, uv, pipx)
+  --update, -u     full updates (paru, npm, uv, pipx, Spicetify, BetterDiscord)
   --dev            dev tools only (uv, pipx)
   --cleanup, -c    cleanup only (caches, orphans, journal)
   --health         pre-flight and post-flight health checks only
@@ -127,7 +129,11 @@ main() {
             run_updates
             run_postflight || true
             show_summary
-            send_notify "System Update" "Update completed"
+            if has_failures; then
+                send_notify "System Update — FAIL" "Some tasks failed. Log: $LOGFILE" critical
+            else
+                send_notify "System Update" "Update completed"
+            fi
             save_log_prompt
             ;;
         --dev)
