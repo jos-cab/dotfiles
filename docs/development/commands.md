@@ -29,7 +29,7 @@ Result: OK.
 ## Python Syntax
 
 ```sh
-python3 -m py_compile waybar/scripts/media-popup
+python3 -m py_compile waybar/scripts/media-popup waybar/scripts/media-status
 ```
 
 Result: OK.
@@ -59,6 +59,14 @@ sed -E 's@//.*$@@; s@/\*([^*]|\*[^/])*\*/@@g' waybar/dock.jsonc | jq empty
 ```
 
 Result: OK.
+
+## Waybar Media
+
+```sh
+python3 tests/waybar_media_test.py
+```
+
+Result: OK. Stand-in players on a private D-Bus session.
 
 ## Theming
 

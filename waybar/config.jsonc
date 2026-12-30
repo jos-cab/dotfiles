@@ -16,7 +16,7 @@
   ],
   "modules-right": [
     "tray",
-    "mpris",
+    "custom/media",
     "pulseaudio",
     "network",
     "cpu",
@@ -95,18 +95,12 @@
     "tooltip-format-disconnected": "Not connected",
     "on-click": "kitty -e nmtui"
   },
-  "mpris": {
-    "format": "{player_icon} {dynamic}",
-    "format-paused": "{player_icon} {dynamic}",
-    "player-icons": {
-      "default": "▶",
-      "spotify": "󰓇",
-      "youtube": "󰗃"
-    },
-    "dynamic-order": ["artist", "title"],
-    "dynamic-importance-order": ["title", "artist"],
-    "dynamic-len": 30,
-    "tooltip-format": "{player}\n{artist} — {title}",
+  // Not "mpris": that module keeps the last title when a player stops but stays open
+  "custom/media": {
+    "exec": "~/.config/waybar/scripts/media-status",
+    "return-type": "json",
+    "escape": true,
+    "restart-interval": 5, // Only if the script ends
     "on-click": "~/.config/waybar/scripts/media-popup-toggle",
     "on-scroll-up": "playerctl volume 0.05+",
     "on-scroll-down": "playerctl volume 0.05-"

@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Media module of Waybar: one JSON line for each change, with no text if nothing plays.
+
+It replaces the "mpris" module, which in Waybar 0.16 ignores a player that stops but stays
+open: the last title remained in the bar after its browser tab was closed.
+"""
+import json
+import unicodedata
+
+import gi
+
+gi.require_version("Playerctl", "2.0")
+from gi.repository import GLib, Playerctl
+
+ICONS = {"spotify": "\U000f04c7"}
+DEFAULT_ICON = "▶"
+MAX_WIDTH = 30
+
+
+def width(text):
+    return sum(2 if unicodedata.east_asian_width(char) in "WF" else 1 for char in text)
+
+
+def label(artist, title):
+    """Artist and title, or the one that fits, the title first."""
+    both = f"{artist} - {title}" if artist and title else ""
+    return next((text for text in (both, title, artist) if text and width(text) <= MAX_WIDTH), "")
+
+
+def one_line(text):
+    return " ".join((text or "").split())
+
+
+class Media:
+    def __init__(self):
+        self.loop = GLib.MainLoop()
+        self.players = []  # The last one that changed is first
+        self.printed = None
+        self.pending = False
+        self.manager = Playerctl.PlayerManager()
+        self.manager.connect("name-appeared", lambda _, name: self.add(name))
+        self.manager.connect("player-vanished", lambda _, player: self.remove(player))
+        for name in self.manager.props.player_names:
+            self.add(name)
+        self.refresh()
+
+    def add(self, name):
+        if name.name == "playerctld":  # A proxy of the others
+            return
+        try:
+            player = Playerctl.Player.new_from_name(name)
+        except GLib.Error:  # It closed already
+            return
+        player.connect("playback-status", self.changed)
+        player.connect("metadata", self.changed)
+        self.manager.manage_player(player)
+        self.players.append(player)
+        self.schedule()
+
+    def remove(self, player):
+        self.players = [other for other in self.players if other != player]
+        self.schedule()
+
+    def changed(self, player, _value):
+        self.players.sort(key=lambda other: other != player)
+        self.schedule()
+
+    def schedule(self):
+        if not self.pending:
+            self.pending = True
+            GLib.idle_add(self.refresh)
+
+    def output(self):
+        for status in (Playerctl.PlaybackStatus.PLAYING, Playerctl.PlaybackStatus.PAUSED):
+            for player in self.players:
+                if player.props.playback_status != status:
+                    continue
+                try:
+                    artist, title = one_line(player.get_artist()), one_line(player.get_title())
+                except GLib.Error:  # It is closing
+                    continue
+                name = player.props.player_name
+                return {
+                    "text": f"{ICONS.get(name, DEFAULT_ICON)} {label(artist, title)}".strip(),
+                    "tooltip": f"{name}\n{' — '.join(filter(None, (artist, title)))}".strip(),
+                    "class": status.value_nick.lower(),
+                }
+        return {"text": ""}
+
+    def refresh(self):
+        self.pending = False
+        line = json.dumps(self.output())
+        if line != self.printed:
+            self.printed = line
+            try:
+                print(line, flush=True)
+            except BrokenPipeError:  # Waybar is gone
+                self.loop.quit()
+        return GLib.SOURCE_REMOVE
+
+
+if __name__ == "__main__":
+    try:
+        Media().loop.run()
+    except KeyboardInterrupt:
+        pass
