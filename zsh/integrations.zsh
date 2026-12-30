@@ -35,12 +35,6 @@ if command -v eza >/dev/null 2>&1; then
     export EZA_COLORS="ur=0:uw=0:ux=0:ue=0:gr=0:gw=0:gx=0:tr=0:tw=0:tx=0:su=0:sf=0:xa=0:sn=32:sb=32:da=34:gm=34:gd=34:gv=34:gt=34"
 fi
 
-# ======= Bat Integration =======
-# Set bat theme
-if command -v bat >/dev/null 2>&1; then
-    export BAT_THEME="Catppuccin Mocha"
-fi
-
 # ======= Delta Integration =======
 # Git diff with delta (if available)
 if command -v delta >/dev/null 2>&1; then

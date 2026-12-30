@@ -1,0 +1,22 @@
+schema = 1
+description = "Discord through BetterDiscord"
+detect = "~/.config/BetterDiscord/themes"
+
+[[render]]
+template = "dotfiles.theme.css.j2"
+output = "dotfiles.theme.css"
+
+# Not pinned: BetterDiscord switches a theme off when its file is replaced, and a link that
+# points somewhere else is a replaced file. This one always points to the current theme.
+[[link]]
+path = "BetterDiscord/themes/dotfiles.theme.css"
+to = "dotfiles.theme.css"
+
+[[json]]
+file = "BetterDiscord/data/stable/themes.json"
+[json.set]
+Dotfiles = "true"
+
+# A file that was only touched is read again, and stays on.
+[[reload]]
+command = ["touch", "-ch", "{{ paths.config }}/BetterDiscord/themes/dotfiles.theme.css"]

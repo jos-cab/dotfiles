@@ -58,6 +58,7 @@ CREATED_DIRS=()
 LINK_COUNT=0
 BACKUP_SOURCES=()
 BACKUP_PATHS=()
+THEME_APPLIED=false
 
 path_exists() { [ -e "$1" ] || [ -L "$1" ]; }
 report_recovery() { RECOVERY_REQUIRED+=("$1"); }
@@ -95,6 +96,9 @@ rollback() {
     [ "$ROLLING_BACK" = true ] && return
     ROLLING_BACK=true
     log_error "Installation interrupted; restoring filesystem state..."
+    if [ "$THEME_APPLIED" = true ] && ! "$DOTFILES_DIR/theming/sys-theme" rollback --to-none; then
+        report_recovery "the desktop theme (run: theming/sys-theme rollback --to-none)"
+    fi
     for ((i=${#CREATED_LINKS[@]} - 1; i >= 0; i--)); do
         link=${CREATED_LINKS[i]}; expected_target=${CREATED_LINK_TARGETS[i]}
         if path_exists "$link"; then
@@ -158,6 +162,9 @@ create_symlink() {
     validate_home_path "$dest"
     ensure_directory "$(dirname "$dest")"
     validate_home_path "$dest"
+    if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$source" ]; then
+        return  # already installed
+    fi
     if path_exists "$dest"; then
         [ "$DO_BACKUPS" = true ] || { log_error "Refusing to replace existing $dest"; return 1; }
         backup_if_exists "$dest"
@@ -174,6 +181,16 @@ create_symlink() {
     if [ -n "${INSTALL_FAIL_AFTER:-}" ] && [ "$INSTALL_FAIL_AFTER" -eq "$LINK_COUNT" ]; then
         log_error "Injected filesystem failure after $LINK_COUNT links"; return 1
     fi
+}
+
+# Link everything directly inside $2 into the directory $1.
+link_contents() {
+    local dest="$1" source="$2" item
+    [ -d "$source" ] || return 0
+    ensure_directory "$dest"
+    for item in "$source"/*; do
+        create_symlink "$dest/$(basename "$item")" "$item"
+    done
 }
 
 # ananicy-cpp runs as a system service with ProtectHome=yes, so it cannot
@@ -261,12 +278,6 @@ prompt_backup() {
 # Validate environment
 check_system
 
-# Initialize git submodules if needed
-if [ -f "$DOTFILES_DIR/.gitmodules" ]; then
-    log_info "Initializing git submodules..."
-    git -C "$DOTFILES_DIR" submodule update --init --recursive
-fi
-
 # Check if we have the expected directories
 if [ ! -d "$DOTFILES_DIR/kitty" ] && [ ! -d "$DOTFILES_DIR/hyprland" ]; then
     log_error "This doesn't appear to be a dotfiles directory. Expected to find kitty or hyprland directories."
@@ -274,6 +285,12 @@ if [ ! -d "$DOTFILES_DIR/kitty" ] && [ ! -d "$DOTFILES_DIR/hyprland" ]; then
 fi
 
 prompt_backup
+
+# Initialize git submodules if needed
+if [ -f "$DOTFILES_DIR/.gitmodules" ]; then
+    log_info "Initializing git submodules..."
+    git -C "$DOTFILES_DIR" submodule update --init --recursive
+fi
 
 log_info "Installing dotfiles..."
 log_info "Dotfiles directory: $DOTFILES_DIR"
@@ -311,12 +328,17 @@ if [[ "$response" =~ ^([yY])$ ]]; then
             ttf-jetbrains-mono-nerd zsh starship eza bat fzf yazi \
             neovim thunar imv zathura zathura-pdf-mupdf \
             spotify-launcher discord udiskie playerctl \
-            brightnessctl pavucontrol libnotify unarchiver \
+            brightnessctl pavucontrol btop networkmanager python-gobject libnotify unarchiver \
             pipewire pipewire-alsa pipewire-pulse wireplumber \
             xdg-desktop-portal-hyprland grim slurp wl-clipboard cliphist \
             ananicy-cpp pacman-contrib curl jq \
+            python-jinja adw-gtk-theme qt5ct qt6ct papirus-icon-theme \
             tesseract tesseract-data-eng tesseract-data-spa zbar \
             --noconfirm || log_warn "Failed to install some packages. Please install manually."
+        if [ -e /proc/driver/nvidia/version ]; then
+            sudo pacman -S libva-nvidia-driver --noconfirm \
+                || log_warn "Failed to install libva-nvidia-driver; Brave will decode video on the CPU."
+        fi
         check_pipewire_status
         
         # Check for AUR helper
@@ -337,153 +359,55 @@ fi
 
 check_dependencies
 
-# Link ananicy configs
-if [ -d "$DOTFILES_DIR/ananicy" ]; then
-    ensure_directory "$CONFIG_DIR/ananicy"
-    
-    # Link all files and directories in ananicy directory
-    for item in "$DOTFILES_DIR/ananicy"/*; do
-        if [ -e "$item" ]; then
-            filename=$(basename "$item")
-            create_symlink "$CONFIG_DIR/ananicy/$filename" "$item"
-        fi
+# Waybar and Mako do not start if the theme files they include are missing, so
+# generate those before linking any configuration.
+if [ -x "$DOTFILES_DIR/theming/sys-theme" ]; then
+    for file in "$CONFIG_DIR/imv/config" "$CONFIG_DIR/wofi/style.css" \
+        "$CONFIG_DIR/BetterDiscord/themes/dotfiles.theme.css" "$CONFIG_DIR/spicetify/Themes/dotfiles"; do
+        # Generated as a whole; keep a file or link that came from elsewhere.
+        case "$(readlink "$file" 2>/dev/null || true)" in
+            */dotfiles-theme/*|"$DOTFILES_DIR"/*) ;;
+            *) if path_exists "$file"; then backup_if_exists "$file"; fi ;;
+        esac
     done
-
-    configure_ananicy
-fi
-
-# Link hyprland configs to hypr directory
-if [ -d "$DOTFILES_DIR/hyprland" ]; then
-    ensure_directory "$CONFIG_DIR/hypr"
-    
-    # Link all files and directories in hyprland directory
-    for item in "$DOTFILES_DIR/hyprland"/*; do
-        if [ -e "$item" ]; then
-            filename=$(basename "$item")
-            create_symlink "$CONFIG_DIR/hypr/$filename" "$item"
-        fi
-    done
-fi
-
-# Link GTK configs
-for gtk_version in gtk-3.0 gtk-4.0; do
-    if [ -d "$DOTFILES_DIR/$gtk_version" ]; then
-        ensure_directory "$CONFIG_DIR/$gtk_version"
-        for file in "$DOTFILES_DIR/$gtk_version"/*; do
-            if [ -f "$file" ]; then
-                filename=$(basename "$file")
-                create_symlink "$CONFIG_DIR/$gtk_version/$filename" "$file"
-            fi
-        done
+    theme_before=$("$DOTFILES_DIR/theming/sys-theme" current)
+    if ! "$DOTFILES_DIR/theming/sys-theme" apply; then
+        log_error "Could not generate the theme; install what it names above and try again."
+        finish_failure 1
     fi
+    [ "$theme_before" = "$("$DOTFILES_DIR/theming/sys-theme" current)" ] || THEME_APPLIED=true
+fi
+
+link_contents "$CONFIG_DIR/ananicy" "$DOTFILES_DIR/ananicy"
+[ ! -d "$DOTFILES_DIR/ananicy" ] || configure_ananicy
+
+link_contents "$CONFIG_DIR/hypr" "$DOTFILES_DIR/hyprland"
+link_contents "$CONFIG_DIR" "$DOTFILES_DIR/brave"
+for app in fastfetch kitty mako starship zathura; do
+    link_contents "$CONFIG_DIR/$app" "$DOTFILES_DIR/$app"
 done
 
-# Link imv config
-if [ -f "$DOTFILES_DIR/imv/config" ]; then
-    ensure_directory "$CONFIG_DIR/imv"
-    create_symlink "$CONFIG_DIR/imv/config" "$DOTFILES_DIR/imv/config"
-fi
-
-# Link fastfetch config
-if [ -d "$DOTFILES_DIR/fastfetch" ]; then
-    ensure_directory "$CONFIG_DIR/fastfetch"
-    for file in "$DOTFILES_DIR/fastfetch"/*; do
-        if [ -f "$file" ]; then
-            filename=$(basename "$file")
-            create_symlink "$CONFIG_DIR/fastfetch/$filename" "$file"
-        fi
-    done
-fi
-
-# Link kitty configs
-if [ -d "$DOTFILES_DIR/kitty" ]; then
-    ensure_directory "$CONFIG_DIR/kitty"
-    for file in "$DOTFILES_DIR/kitty"/*; do
-        if [ -f "$file" ]; then
-            filename=$(basename "$file")
-            create_symlink "$CONFIG_DIR/kitty/$filename" "$file"
-        fi
-    done
-fi
-
-# Link mako config
-if [ -f "$DOTFILES_DIR/mako/config" ]; then
-    ensure_directory "$CONFIG_DIR/mako"
-    create_symlink "$CONFIG_DIR/mako/config" "$DOTFILES_DIR/mako/config"
-fi
-
-# Link nvim configs
-if [ -d "$DOTFILES_DIR/nvim" ]; then
-    ensure_directory "$CONFIG_DIR/nvim"
-    
-    # Link all files and directories in nvim directory
-    for item in "$DOTFILES_DIR/nvim"/*; do
-        [ -e "$item" ] || continue
-        filename=$(basename "$item")
-
-        # docs/ is documentation, not config
-        if [ "$filename" = "docs" ]; then
-            continue
-        fi
-
-        create_symlink "$CONFIG_DIR/nvim/$filename" "$item"
-    done
-fi
-
-# Link starship config
-if [ -f "$DOTFILES_DIR/starship/starship.toml" ]; then
-    ensure_directory "$CONFIG_DIR/starship"
-    create_symlink "$CONFIG_DIR/starship/starship.toml" "$DOTFILES_DIR/starship/starship.toml"
-fi
+# nvim/docs is documentation, not configuration
+for item in "$DOTFILES_DIR/nvim"/*; do
+    [ "$(basename "$item")" = docs ] || create_symlink "$CONFIG_DIR/nvim/$(basename "$item")" "$item"
+done
 
 # Also link to root of config directory for compatibility
 if [ -f "$DOTFILES_DIR/starship/starship.toml" ]; then
     create_symlink "$CONFIG_DIR/starship.toml" "$DOTFILES_DIR/starship/starship.toml"
 fi
 
-# Link waybar configs
-if [ -d "$DOTFILES_DIR/waybar" ]; then
-    ensure_directory "$CONFIG_DIR/waybar"
-    
-    # Link all files and directories in waybar directory
-    for item in "$DOTFILES_DIR/waybar"/*; do
-        if [ -e "$item" ]; then
-            filename=$(basename "$item")
-            
-            # Special handling for scripts directory
-            if [ "$filename" = "scripts" ] && [ -d "$item" ]; then
-                ensure_directory "$CONFIG_DIR/waybar/scripts"
-                for script in "$item"/*; do
-                    if [ -e "$script" ]; then
-                        script_name=$(basename "$script")
-                        create_symlink "$CONFIG_DIR/waybar/scripts/$script_name" "$script"
-                    fi
-                done
-            else
-                create_symlink "$CONFIG_DIR/waybar/$filename" "$item"
-            fi
-        fi
-    done
-fi
+# waybar/scripts stays a real directory, so that it can hold other scripts too
+for item in "$DOTFILES_DIR/waybar"/*; do
+    [ "$(basename "$item")" = scripts ] || create_symlink "$CONFIG_DIR/waybar/$(basename "$item")" "$item"
+done
+link_contents "$CONFIG_DIR/waybar/scripts" "$DOTFILES_DIR/waybar/scripts"
 
-# Link wofi configs
-if [ -d "$DOTFILES_DIR/wofi" ]; then
-    ensure_directory "$CONFIG_DIR/wofi"
-    for file in "$DOTFILES_DIR/wofi"/*; do
-        if [ -f "$file" ]; then
-            filename=$(basename "$file")
-            create_symlink "$CONFIG_DIR/wofi/$filename" "$file"
-        fi
-    done
+# Install the theme command, and the old name for it
+if [ -x "$DOTFILES_DIR/theming/sys-theme" ]; then
+    ensure_directory "$HOME/.local/bin"
+    create_symlink "$HOME/.local/bin/sys-theme" "$DOTFILES_DIR/theming/sys-theme"
 fi
-
-# Link zathura config
-if [ -f "$DOTFILES_DIR/zathura/zathurarc" ]; then
-    ensure_directory "$CONFIG_DIR/zathura"
-    create_symlink "$CONFIG_DIR/zathura/zathurarc" "$DOTFILES_DIR/zathura/zathurarc"
-fi
-
-# Install theme selector
 if [ -x "$DOTFILES_DIR/theme" ]; then
     ensure_directory "$HOME/.local/bin"
     create_symlink "$HOME/.local/bin/dotfiles-theme" "$DOTFILES_DIR/theme"
@@ -508,12 +432,12 @@ if [ -d "$DOTFILES_DIR/zsh" ]; then
     done
 
     # Set zsh as default shell if not already set
-    if [[ "$SHELL" != *"zsh"* ]]; then
+    if [ "$ASSUME_YES" != true ] && [[ "${SHELL:-}" != *"zsh"* ]]; then
         echo
         echo "Would you like to set zsh as your default shell? (y/N)"
 
         tput civis 2>/dev/null
-        read -n 1 -r response
+        read -n 1 -r response || response=n
         tput cnorm 2>/dev/null
         echo
 

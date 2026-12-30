@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Pack a theme extension as .vsix and install it. Usage: install EXTENSION_DIRECTORY [CODE_OPTION...]
+
+There is one extension per theme: an open window picks up a new extension at
+once, but asks for a restart when an existing one changes.
+"""
+import json
+import subprocess
+import sys
+import tempfile
+import zipfile
+import zlib
+from pathlib import Path
+
+TYPES = ('<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+         'content-types"><Default Extension=".json" ContentType="application/json"/>'
+         '<Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>')
+MANIFEST = ('<?xml version="1.0" encoding="utf-8"?><PackageManifest Version="2.0.0" '
+            'xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011"><Metadata>'
+            '<Identity Language="en-US" Id="{name}" Version="{version}" Publisher="{publisher}"/>'
+            '<DisplayName>{displayName}</DisplayName></Metadata>'
+            '<Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/>'
+            '<Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" '
+            'Addressable="true"/></Assets></PackageManifest>')
+
+
+def load(source):
+    package = json.loads((source / "package.json").read_text())
+    theme = (source / "theme.json").read_bytes()
+    package["version"] = f"1.0.{zlib.crc32(theme)}"
+    return package, theme
+
+
+def installed(package, options):
+    """Asking `code` takes seconds; its own list of extensions does not."""
+    directory = Path(options[options.index("--extensions-dir") + 1]) if "--extensions-dir" in options \
+        else Path.home() / ".vscode/extensions"
+    try:
+        listed = json.loads((directory / "extensions.json").read_text())
+        return any(item["identifier"]["id"] == f"{package['publisher']}.{package['name']}"
+                   and item["version"] == package["version"]
+                   and (directory / item["relativeLocation"] / "theme.json").exists() for item in listed)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def pack(package, theme, target):
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("[Content_Types].xml", TYPES)
+        archive.writestr("extension.vsixmanifest", MANIFEST.format(**package))
+        archive.writestr("extension/package.json", json.dumps(package, indent=1))
+        archive.writestr("extension/theme.json", theme)
+
+
+if __name__ == "__main__":
+    source, *extra = sys.argv[1:]
+    package, theme = load(Path(source))
+    if installed(package, extra):
+        sys.exit()
+    with tempfile.TemporaryDirectory() as directory:
+        target = Path(directory) / "dotfiles-theme.vsix"
+        pack(package, theme, target)
+        result = subprocess.run(["code", *extra, "--install-extension", str(target), "--force"],
+                                capture_output=True, text=True)
+    if result.returncode or "successfully installed" not in result.stdout:
+        sys.exit((result.stderr or result.stdout).strip()[-400:] or "code could not install the theme")

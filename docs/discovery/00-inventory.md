@@ -1,5 +1,8 @@
 # Discovery inventory
 
+> Historical: describes the repository before December 2026, when `themes/` and
+> `themes/apply` were replaced by [`theming/`](../../theming/README.md).
+
 ## Executive summary
 
 - **DONE — scope:** personal dotfiles repository for Arch Linux + Hyprland; README §§Overview/System Information, `install.sh:1-451`.

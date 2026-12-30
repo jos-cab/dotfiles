@@ -4,7 +4,7 @@
 terminal    = "kitty"
 fileManager = "thunar"
 menu        = "pgrep -x wofi >/dev/null || wofi --show drun --prompt 'Program Launcher'"
-browser     = 'brave --ozone-platform=wayland --enable-features=UseOzonePlatform --password-store=basic --profile-directory="Default"'
+browser     = 'brave --profile-directory="Default"'
 discord     = "discord"
 spotify     = "spotify-launcher"
 editor      = "zeditor"

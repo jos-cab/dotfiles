@@ -1,18 +1,18 @@
+/* Colours and font come from the active theme (theming/README.md). */
+@import "theme.css";
+
 /* Reset */
 * {
 	border: none;
 	border-radius: 0;
-	font-family: 'JetBrainsMono Nerd Font';
 	font-weight: bold;
-	font-size: 14px;
 	min-height: 0;
 }
 
 /* Main bar */
 window#waybar {
 	background: transparent;
-	color: #d8dee0;
-	font-size: 14px;
+	color: @foreground;
 	padding: 4px 0px;
 }
 
@@ -30,25 +30,25 @@ window#waybar.solo {
 
 /* Tooltips */
 tooltip {
-	background: #30363b;
-	color: #d8dee0;
+	background: @surface;
+	color: @foreground;
 	border-radius: 8px;
-	border: 1px solid #39464e;
+	border: 1px solid @surface_hover;
 }
 
 tooltip label {
-	color: #d8dee0;
+	color: @foreground;
 }
 
 /* Workspaces */
 #workspaces {
-	background: #23272b;
+	background: @background_alt;
 	margin: 4px 2px;
 	padding: 0px 8px;
 	border-radius: 12px;
 	border: 0px;
 	font-style: normal;
-	color: #d8dee0;
+	color: @foreground;
 }
 
 #workspaces button {
@@ -56,7 +56,7 @@ tooltip label {
 	margin: 4px;
 	border-radius: 50%;
 	border: 0;
-	color: #626d73;
+	color: @foreground_dim;
 	background: transparent;
 	transition: all 0.25s ease-in-out;
 	min-width: 20px;
@@ -66,48 +66,48 @@ tooltip label {
 }
 
 #workspaces button.active {
-	color: #272a2e;
-	background: #62727a;
+	color: @background;
+	background: @info;
 }
 
 #workspaces button.focused {
-	color: #272a2e;
-	background: #81757d;
+	color: @on_accent;
+	background: @accent;
 }
 
 #workspaces button.urgent {
-	color: #272a2e;
-	background: #9b6266;
+	color: @on_error;
+	background: @error;
 }
 
 #workspaces button:hover {
-	background: #30363b;
-	color: #d8dee0;
+	background: @surface;
+	color: @foreground;
 	box-shadow: none;
 }
 
 #workspaces button.active:hover {
-	color: #30363b;
-	background: #a6c8ff;
+	color: @on_accent;
+	background: mix(@info, @foreground, 0.4);
 }
 
 #workspaces button.focused:hover {
-	color: #30363b;
-	background: #d8bfff;
+	color: @on_accent;
+	background: mix(@accent, @foreground, 0.4);
 }
 
 #workspaces button.urgent:hover {
-	color: #30363b;
-	background: #ffabbc;
+	color: @on_error;
+	background: mix(@error, @foreground, 0.4);
 }
 
 /* Window title */
 #window {
-	background: #23272b;
+	background: @background_alt;
 	margin: 4px 10px 4px 0px;
 	padding: 1px 10px;
 	border-radius: 12px;
-	color: #d8dee0;
+	color: @foreground;
 	font-weight: normal;
 }
 
@@ -124,10 +124,10 @@ tooltip label {
 /* Right modules - grouped together */
 
 .modules-right widget > * {
-	background: #23272b;
-	padding: 0px 4px;
+	background: @background_alt;
+	padding: 0px 7px;
 	margin: 4px 0px;
-	color: #d8dee0;
+	color: @foreground;
 }
 
 .modules-right widget:first-child > * {
@@ -142,23 +142,27 @@ tooltip label {
 }
 
 #pulseaudio {
-	color: #62727a;
+	color: @info;
+}
+
+#network {
+	color: @link;
 }
 
 #cpu {
-	color: #66766d;
+	color: @success;
 }
 
 #memory {
-	color: #a69d7d;
+	color: @warning;
 }
 
 #temperature {
-	color: #927d70;
+	color: @peach_text;
 }
 
 #tray {
-	color: #81757d;
+	color: @accent;
 }
 
 #tray widget > * {
@@ -168,7 +172,7 @@ tooltip label {
 }
 
 #clock {
-	color: #81757d;
+	color: @accent;
 }
 
 /* System tray */
@@ -178,20 +182,13 @@ tooltip label {
 
 #tray > .needs-attention {
 	-gtk-icon-effect: highlight;
-	background-color: #9b6266;
-}
-
-/* Temperature warnings */
-#temperature.critical {
-	background-color: #9b6266;
-	color: #272a2e;
-	border-radius: 15px;
+	background-color: @error;
 }
 
 /* Power button */
 #custom-power {
-	background: #9b6266;
-	color: #272a2e;
+	background: @error;
+	color: @on_error;
 	border-radius: 50%;
 	margin: 4px 10px;
 	padding: 0;
@@ -202,28 +199,40 @@ tooltip label {
 }
 
 #custom-power:hover {
-	background: #89575b;
+	background: mix(@error, @background, 0.15);
 }
 
-/* Temperature warnings */
+/* Load and temperature warnings */
+#cpu.warning,
+#memory.warning {
+	color: @error;
+}
+
+#cpu.critical,
+#memory.critical,
 #temperature.critical {
-	background-color: #9b6266;
-	color: #272a2e;
-	border-radius: 15px;
+	background-color: @error;
+	color: @on_error;
+}
+
+/* No network */
+#network.disconnected,
+#network.linked {
+	color: @error;
 }
 
 /* Audio muted */
 #pulseaudio.muted {
-	background-color: #30363b;
-	color: #626d73;
+	background-color: @surface;
+	color: @foreground_dim;
 }
 
 /* Hover effects */
 .modules-right widget > *:hover {
-	background: #30363b;
+	background: @surface;
 	transition: all 0.3s ease-in-out;
 }
 
 #tray:hover {
-	background: #23272b;
+	background: @background_alt;
 }

@@ -6,7 +6,7 @@ Documentación de la configuración ubicada en `dotfiles/nvim`.
 
 - Base: LazyVim.
 - Gestor: lazy.nvim.
-- Tema: Catppuccin Mocha.
+- Tema: el activo en `sys-theme`, mediante el plugin Catppuccin.
 - Completion: Blink.cmp.
 - LSP declarado: Lua, Python, JSON y Bash.
 - Formateo: Conform + Stylua, Black, Ruff, Prettier y Shfmt.

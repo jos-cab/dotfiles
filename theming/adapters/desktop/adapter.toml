@@ -1,0 +1,27 @@
+schema = 1
+description = "Shared desktop preferences: dark or light, icons and fonts"
+
+[[gsettings]]
+schema = "org.gnome.desktop.interface"
+key = "color-scheme"
+value = "{{ 'prefer-dark' if theme.variant == 'dark' else 'prefer-light' }}"
+
+[[gsettings]]
+schema = "org.gnome.desktop.interface"
+key = "icon-theme"
+value = "{{ icons.name }}"
+
+[[gsettings]]
+schema = "org.gnome.desktop.interface"
+key = "font-name"
+value = "{{ fonts.ui.family }} {{ fonts.ui.size }}"
+
+[[gsettings]]
+schema = "org.gnome.desktop.interface"
+key = "document-font-name"
+value = "{{ fonts.document.family }} {{ fonts.document.size }}"
+
+[[gsettings]]
+schema = "org.gnome.desktop.interface"
+key = "monospace-font-name"
+value = "{{ fonts.mono.family }} {{ fonts.mono.size }}"

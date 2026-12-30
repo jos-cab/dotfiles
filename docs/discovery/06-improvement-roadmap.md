@@ -1,5 +1,8 @@
 # Improvement roadmap
 
+> Historical: describes the repository before December 2026, when `themes/` and
+> `themes/apply` were replaced by [`theming/`](../../theming/README.md).
+
 ## Scope
 
 Planning only. No code changes, refactors, or script execution are authorized by this discovery. Tasks are unique, ordered by dependency, and traceable to source evidence.

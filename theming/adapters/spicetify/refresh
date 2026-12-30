@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Put the new colours into a Spotify that Spicetify has already patched.
+# Patching itself belongs to the update menu (hyprland/scripts/system-update).
+set -u
+PATH="$PATH:$HOME/.spicetify:$HOME/.local/bin"
+command -v spicetify >/dev/null || { echo "the spicetify command was not found" >&2; exit 1; }
+
+spotify=$(spicetify config spotify_path 2>/dev/null)
+spotify=${spotify/#\$HOME/$HOME}
+if [ -d "$spotify" ] && [ ! -d "${spotify%/}/Apps/xpui" ]; then
+    echo "Spotify is not patched, perhaps since its last update: run 'spicetify backup apply'" >&2
+    exit 1
+fi
+exec spicetify --no-restart --quiet refresh

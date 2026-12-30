@@ -1,0 +1,10 @@
+schema = 1
+description = "Brave: use its quiet colour scale, so that hovered tabs do not outshine the open one"
+detect = "~/.config/BraveSoftware/Brave-Browser"
+
+# Brave takes its surfaces from the GTK theme, but hovered tabs, the focus ring and links
+# from a scale it makes itself: the hue of the accent with a fixed saturation, whatever
+# the accent has. The hue follows the theme by itself; only the scale is chosen here.
+[[reload]]
+command = ["{{ paths.adapter }}/refresh"]
+apply_only = true

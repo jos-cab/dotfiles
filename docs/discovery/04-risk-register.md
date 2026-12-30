@@ -1,5 +1,8 @@
 # Risk register
 
+> Historical: describes the repository before December 2026, when `themes/` and
+> `themes/apply` were replaced by [`theming/`](../../theming/README.md).
+
 ## Scope and method
 
 Static synthesis of discovery reports `00`–`03`; no scripts were executed and no configuration was changed. Status distinguishes **confirmed** (directly evidenced), **hypothesis** (plausible but unverified), and **unknown** (insufficient evidence).

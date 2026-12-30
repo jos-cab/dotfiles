@@ -1,0 +1,28 @@
+[options]
+background = {{ role.background | bare }}
+overlay_background_color = {{ role.surface | bare }}
+overlay_background_alpha = c3
+overlay_text_color = {{ role.foreground | bare }}
+overlay_text_alpha = ff
+fullscreen = false
+width = 1280
+height = 720
+scaling_mode = full
+slideshow_duration = 0
+loop_input = true
+overlay = false
+overlay_font = {{ fonts.mono.family }}:{{ fonts.mono.size }}
+overlay_position_bottom = false
+title_text = imv
+upscaling_method = linear
+
+[binds]
+<Right> = next
+<Left> = prev
+<Escape> = quit
+<Space> = next
+<BackSpace> = prev
+q = quit
+x = quit
+f = fullscreen
+h = overlay

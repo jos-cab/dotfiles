@@ -1,0 +1,22 @@
+schema = 1
+description = "Hyprland colours, font and cursor as a Lua table, and the colours of screen selections"
+detect = "hyprctl"
+
+[[render]]
+template = "theme.lua.j2"
+output = "theme.lua"
+
+[[render]]
+template = "slurp-args.j2"
+output = "slurp-args"
+
+[[link]]
+path = "hypr/slurp-args"
+to = "slurp-args"
+
+[[link]]
+path = "hypr/theme.lua"
+to = "theme.lua"
+
+[[reload]]
+command = ["hyprctl", "reload"]

@@ -1,0 +1,45 @@
+{% macro group(name, back, alternate, text=role.foreground, faint=role.foreground_dim) %}
+[Colors:{{ name }}]
+BackgroundNormal={{ back | rgb }}
+BackgroundAlternate={{ alternate | rgb }}
+ForegroundNormal={{ text | rgb }}
+ForegroundInactive={{ faint | rgb }}
+ForegroundActive={{ role.accent | readable(back) | rgb }}
+ForegroundLink={{ role.link | readable(back) | rgb }}
+ForegroundVisited={{ role.accent | readable(back) | rgb }}
+ForegroundNegative={{ role.error | readable(back) | rgb }}
+ForegroundNeutral={{ role.warning | readable(back) | rgb }}
+ForegroundPositive={{ role.success | readable(back) | rgb }}
+DecorationFocus={{ role.accent | rgb }}
+DecorationHover={{ role.accent | rgb }}
+{% endmacro %}
+[General]
+Name=Dotfiles
+ColorScheme=Dotfiles
+
+[KDE]
+contrast=4
+{{ group("Window", role.background, role.chrome) }}
+{{ group("View", role.view, role.view_alt) }}
+{{ group("Button", role.chrome if theme.variant == "dark" else role.view, role.selection) }}
+{{ group("Selection", role.accent, role.accent, role.on_accent, role.on_accent) }}
+{{ group("Tooltip", role.raised, role.raised) }}
+{{ group("Complementary", role.chrome, role.background) }}
+{{ group("Header", role.chrome, role.background) }}
+{{ group("Header][Inactive", role.background, role.chrome) }}
+[ColorEffects:Disabled]
+ColorEffect=0
+ColorAmount=0
+ContrastEffect=1
+ContrastAmount=0.5
+IntensityEffect=0
+IntensityAmount=0
+
+[ColorEffects:Inactive]
+Enable=false
+
+[WM]
+activeBackground={{ role.chrome | rgb }}
+activeForeground={{ role.foreground | rgb }}
+inactiveBackground={{ role.background | rgb }}
+inactiveForeground={{ role.foreground_dim | rgb }}

@@ -1,0 +1,16 @@
+[Base]
+{% set d = role | design(theme.variant) -%}
+{% set dark = theme.variant == "dark" -%}
+{# What Spicetify paints with each: `player` is every quiet card, `card` menus and
+   placeholders, `tab-active` a tile under the pointer. #}
+{% set colors = {
+	"text": d.text, "subtext": d.dim, "main": d.main, "main-elevated": d.raised, "sidebar": d.side,
+	"player": d.raised, "card": d.float, "card-background": d.raised, "card-hover": d.float,
+	"highlight": d.raised, "highlight-elevated": d.float, "shadow": d.shadow,
+	"selected-row": d.dim, "button": d.accent, "button-active": d.accent_hover, "button-disabled": d.faint,
+	"tab-active": d.float, "notification": d.blue, "notification-error": d.red, "misc": d.faint,
+	"gradientTop": d.side, "gradientBottom": d.main, "play-hover": d.accent_hover, "topbar": d.desk,
+	"topbar-text": d.text } %}
+{% for name, value in colors.items() %}
+{{ name }} = {{ value | bare }}
+{% endfor %}

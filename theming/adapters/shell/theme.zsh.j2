@@ -1,0 +1,5 @@
+typeset -gA THEME=(
+{% for name, value in palette | dictsort %}
+    {{ name }} '{{ value }}'
+{% endfor %}
+)

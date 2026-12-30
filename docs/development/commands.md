@@ -5,7 +5,7 @@ Executed from the repository root. Only commands with successful output are list
 ## Bash Syntax
 
 ```sh
-bash -n install.sh theme themes/apply \
+bash -n install.sh theme \
   hyprland/scripts/capture-selection \
   hyprland/scripts/clipboard-history \
   hyprland/scripts/color-picker \
@@ -15,6 +15,7 @@ bash -n install.sh theme themes/apply \
   hyprland/scripts/system-update/lib/common.sh \
   hyprland/scripts/system-update/lib/checks.sh \
   hyprland/scripts/system-update/lib/updates.sh \
+  hyprland/scripts/system-update/lib/apps.sh \
   hyprland/scripts/system-update/lib/cleanup.sh \
   hyprland/scripts/system-update/lib/menu.sh \
   waybar/scripts/media-popup-toggle \
@@ -58,3 +59,46 @@ sed -E 's@//.*$@@; s@/\*([^*]|\*[^/])*\*/@@g' waybar/dock.jsonc | jq empty
 ```
 
 Result: OK.
+
+## Theming
+
+```sh
+python3 -m unittest discover -s tests/theme
+```
+
+Result: OK. Uses temporary directories only.
+
+## Installer and Updater
+
+```sh
+bash tests/install_safety_test.sh
+python3 tests/system_update_test.py
+```
+
+Result: OK. Temporary homes, and stand-ins for every updater command.
+
+## Brave
+
+`brave/brave-flags.conf` holds the options for every start. To see whether video is
+decoded by the GPU, play one and look at `brave://media-internals`: the decoder is
+`VaapiVideoDecoder`. "Video Decode: Hardware accelerated" in `brave://gpu` is not proof.
+
+```sh
+tests/perf/brave.py whatsapp        # record 30 s while you use it
+tests/perf/brave.py --compare
+```
+
+The script reads process counters only: no page, message or sound. Results are kept in
+`~/.local/state/brave-measurements.jsonl`.
+
+To undo the NVIDIA decoding, comment out the `--enable-features` line and restart Brave.
+
+## Disabled Local Service
+
+`horizon-server-eldoria-2`, a systemd user service, was disabled on 2026-12-30. It
+restarted for ever because its server version is not completely installed. Its files are
+untouched. Reinstall that version from the launcher, then:
+
+```sh
+systemctl --user enable --now horizon-server-eldoria-2
+```

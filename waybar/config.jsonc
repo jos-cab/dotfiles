@@ -18,12 +18,15 @@
     "tray",
     "mpris",
     "pulseaudio",
+    "network",
     "cpu",
     "memory",
     "temperature",
     "clock"
   ],
   // Modules configuration
+  // Icons are written as \u escapes (Nerd Fonts, Material Design set): the plain
+  // characters were lost once, in commit e6943e6, when this file was rewritten.
   "hyprland/workspaces": {
     "disable-scroll": true,
     "all-outputs": true,
@@ -50,23 +53,47 @@
   "clock": {
     "format": "{:%H:%M}",
     "format-alt": "{:%d-%m-%Y}",
-    "tooltip-format": "<big>{:%B %Y}</big>\n<tt><small>{calendar}</small></tt>",
+    "tooltip-format": "<tt>{calendar}</tt>",
     "locale": "C"
   },
   "cpu": {
-    "format": "{usage}% ",
-    "tooltip": true,
-    "tooltip-format": "CPU Usage: {usage}%\nLoad: {load}"
+    "interval": 5,
+    "format": "\udb83\udee0 {usage}%",
+    "states": { "warning": 75, "critical": 92 },
+    "tooltip-format": "CPU Usage: {usage}%\nLoad: {load}",
+    "on-click": "kitty -e btop"
   },
   "memory": {
-    "format": "{}% "
+    "interval": 10,
+    "format": "\udb80\udf5b {percentage}%",
+    "states": { "warning": 80, "critical": 92 },
+    "tooltip-format": "Memory: {used:0.1f} of {total:0.1f} GiB\nSwap: {swapUsed:0.1f} of {swapTotal:0.1f} GiB",
+    "on-click": "kitty -e btop"
   },
   "temperature": {
-    // "thermal-zone": 2,
-    // "hwmon-path": "/sys/class/hwmon/hwmon2/temp1_input",
+    // The processor package. Without this Waybar reads thermal_zone0, which here is a
+    // sensor on the motherboard. The hwmon number changes between boots, this path does
+    // not. On AMD use the hwmon directory of k10temp.
+    "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+    "input-filename": "temp1_input",
+    "interval": 5,
     "critical-threshold": 80,
-    // "format-critical": "{temperatureC}°C {icon}",
-    "format": "{temperatureC}°C {icon}"
+    "format": "\udb81\udd0f {temperatureC}°C",
+    "format-critical": "\udb83\ude01 {temperatureC}°C",
+    "tooltip-format": "CPU package: {temperatureC}°C"
+  },
+  // No "interface": Waybar follows the one with the default route.
+  "network": {
+    "interval": 10,
+    "format-ethernet": "\udb80\ude00",
+    "format-wifi": "\udb81\udda9 {signalStrength}%",
+    "format-linked": "\udb83\udc9b",
+    "format-disconnected": "\udb83\udc9b",
+    "tooltip-format-ethernet": "{ifname}: {ipaddr}\nDown {bandwidthDownBytes}, up {bandwidthUpBytes}",
+    "tooltip-format-wifi": "{essid} ({ifname}): {ipaddr}\nDown {bandwidthDownBytes}, up {bandwidthUpBytes}",
+    "tooltip-format-linked": "{ifname}: no address",
+    "tooltip-format-disconnected": "Not connected",
+    "on-click": "kitty -e nmtui"
   },
   "mpris": {
     "format": "{player_icon} {dynamic}",
@@ -85,27 +112,22 @@
     "on-scroll-down": "playerctl volume 0.05-"
   },
   "pulseaudio": {
-    // "scroll-step": 1, // %, can be a float
-    "format": "{volume}% {icon} {format_source}",
-    "format-bluetooth": "{volume}% {icon} {format_source}",
-    "format-bluetooth-muted": " {icon} {format_source}",
-    "format-muted": " {format_source}",
-    "format-source": "{volume}% ",
-    "format-source-muted": "",
+    "format": "{icon} {volume}% {format_source}",
+    "format-bluetooth": "{icon} \udb80\udcaf {volume}% {format_source}",
+    "format-bluetooth-muted": "\udb81\udf5f \udb80\udcaf {format_source}",
+    "format-muted": "\udb81\udf5f {format_source}",
+    "format-source": "\udb80\udf6c",
+    "format-source-muted": "\udb80\udf6d",
     "format-icons": {
-      // REMOVE
-      "headphone": "",
-      "hands-free": "",
-      "headset": "",
-      "phone": "",
-      "portable": "",
-      "car": "",
-      "default": [
-        "",
-        "",
-        ""
-      ]
+      "headphone": "\udb80\udecb",
+      "hands-free": "\udb80\udece",
+      "headset": "\udb80\udece",
+      "phone": "\udb80\udff2",
+      "portable": "\udb80\udff2",
+      "car": "\udb80\udd0b",
+      "default": ["\udb81\udd7f", "\udb81\udd80", "\udb81\udd7e"]
     },
+    "tooltip-format": "{desc}: {volume}%\nMicrophone: {source_volume}%",
     "on-click": "pavucontrol"
   },
   "custom/power": {

@@ -111,21 +111,24 @@ export LESSHISTFILE=-
 # Hardware video acceleration (NVIDIA)
 export LIBVA_DRIVER_NAME=nvidia
 
+# Colours of the active theme, written by sys-theme. The numbers are the terminal's own colours.
+source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/theme.zsh" 2>/dev/null || typeset -gA THEME=(
+    base -1 surface0 8 text 7 subtext0 7 overlay0 8 rosewater 7 mauve 5 pink 5
+    red 1 maroon 1 peach 3 yellow 3 green 2 teal 6 sky 6 blue 4
+)
+
 # FZF settings
 export FZF_DEFAULT_OPTS="
---color=bg+:#313244,bg:#1e1e2e,spinner:#f5e0dc,hl:#f38ba8
---color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc
---color=marker:#f5e0dc,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8
+--color=bg+:$THEME[surface0],bg:$THEME[base],spinner:$THEME[rosewater],hl:$THEME[red]
+--color=fg:$THEME[text],header:$THEME[red],info:$THEME[mauve],pointer:$THEME[rosewater]
+--color=marker:$THEME[rosewater],fg+:$THEME[text],prompt:$THEME[mauve],hl+:$THEME[red]
 --height=40% --layout=reverse --border --margin=1 --padding=1"
 
 # Bat (cat replacement) settings
-export BAT_THEME="Catppuccin Mocha"
+export BAT_THEME="ansi"  # the colours of the terminal, so it follows the theme
 
 # Qt Platform Theme
 export QT_QPA_PLATFORMTHEME=qt6ct
-
-# Dark Theme Preference
-export GTK_APPLICATION_PREFER_DARK_THEME=1
 
 # ======= XDG Base Directory Specification =======
 export XDG_CONFIG_HOME="$HOME/.config"

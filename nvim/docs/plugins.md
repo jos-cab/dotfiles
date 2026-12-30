@@ -27,16 +27,16 @@ No hay lockfile. `version = false` permite usar commits recientes.
 
 ## Catppuccin
 
-`lua/plugins/colorscheme.lua` configura `catppuccin-mocha` como tema activo.
+`lua/plugins/colorscheme.lua` aplica la paleta que genera `sys-theme` en `~/.config/nvim/theme.lua`. Sin ese archivo usa `catppuccin-mocha`.
 
-- fondo oscuro Mocha;
+- fondo claro u oscuro según el tema;
 - ventanas inactivas atenuadas;
 - comentarios y condicionales en cursiva;
 - integración con completion, Gitsigns, Neo-tree, Treesitter y mini.nvim;
 - fondo no transparente;
 - colores de terminal sin modificar.
 
-Cambiar tema activo requiere editar `colorscheme.lua` o usar la configuración de LazyVim.
+Para cambiar el tema: `sys-theme apply NOMBRE`, y reiniciar Neovim.
 
 ## Blink.cmp
 

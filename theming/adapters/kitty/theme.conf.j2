@@ -1,0 +1,67 @@
+# Color Configuration
+
+# Cursor colors
+cursor {{ role.cursor }}
+cursor_text_color {{ role.background }}
+
+# The basic colors
+foreground {{ role.foreground }}
+background {{ role.background }}
+selection_foreground {{ role.background }}
+selection_background {{ role.cursor }}
+
+# The color table
+color0 {{ palette.surface1 }}
+color1 {{ palette.red }}
+color2 {{ palette.green }}
+color3 {{ palette.yellow }}
+color4 {{ palette.blue }}
+color5 {{ palette.pink }}
+color6 {{ palette.teal }}
+color7 {{ palette.subtext1 }}
+color8 {{ palette.surface2 }}
+color9 {{ palette.red }}
+color10 {{ palette.green }}
+color11 {{ palette.yellow }}
+color12 {{ palette.blue }}
+color13 {{ palette.pink }}
+color14 {{ palette.teal }}
+color15 {{ palette.subtext0 }}
+
+# Marks
+mark1_foreground {{ role.background }}
+mark1_background {{ palette.lavender | readable(role.background) }}
+mark2_foreground {{ role.background }}
+mark2_background {{ role.accent | readable(role.background) }}
+mark3_foreground {{ role.background }}
+mark3_background {{ palette.sapphire | readable(role.background) }}
+
+title_fg             {{ role.foreground_dim }}
+title_bg             {{ role.background_alt }}
+margin_bg            {{ role.background_alt }}
+margin_fg            {{ role.foreground_dim }}
+filler_bg            {{ role.background_alt }}
+removed_bg           {{ role.background | mix(role.error, 0.25) | readable(role.foreground) }}
+highlight_removed_bg {{ role.background | mix(role.error, 0.45) | readable(role.foreground) }}
+removed_margin_bg    {{ role.background | mix(role.error, 0.35) | readable(role.foreground) }}
+added_bg             {{ role.background | mix(role.success, 0.25) | readable(role.foreground) }}
+highlight_added_bg   {{ role.background | mix(role.success, 0.45) | readable(role.foreground) }}
+added_margin_bg      {{ role.background | mix(role.success, 0.35) | readable(role.foreground) }}
+hunk_margin_bg       {{ role.background_alt }}
+hunk_bg              {{ role.background_alt }}
+search_bg            {{ role.background | mix(role.warning, 0.45) | readable(role.foreground) }}
+search_fg            {{ role.foreground }}
+select_bg            {{ role.background | mix(role.info, 0.45) | readable(role.foreground) }}
+select_fg            {{ role.foreground }}
+
+# Window borders and tabs
+active_border_color {{ palette.lavender }}
+inactive_border_color {{ role.muted }}
+active_tab_foreground {{ role.on_accent }}
+active_tab_background {{ role.accent }}
+inactive_tab_foreground {{ role.foreground }}
+inactive_tab_background {{ role.background_alt }}
+
+# Font
+font_family family="{{ fonts.mono.family }}"
+font_size {{ fonts.mono.size }}

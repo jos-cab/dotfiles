@@ -1,10 +1,10 @@
 # Neovim Configuration
 
-A modern Neovim configuration based on [LazyVim](https://github.com/LazyVim/LazyVim) with Catppuccin Mocha theme.
+A modern Neovim configuration based on [LazyVim](https://github.com/LazyVim/LazyVim) whose colours follow the active `sys-theme` theme.
 
 ## Features
 
-- **Theme**: Catppuccin Mocha
+- **Theme**: Catppuccin plugin with the active theme's palette (plain Mocha without one)
 - **Plugin Manager**: Lazy.nvim for fast startup and lazy loading
 - **LSP**: Pre-configured language servers for multiple languages
 - **Completion**: Enhanced completion with emoji support

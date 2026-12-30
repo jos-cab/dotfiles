@@ -1,0 +1,12 @@
+schema = 1
+description = "Neovim colours, read by nvim/lua/plugins/colorscheme.lua"
+detect = "nvim"
+restart = "Neovim"
+
+[[render]]
+template = "theme.lua.j2"
+output = "theme.lua"
+
+[[link]]
+path = "nvim/theme.lua"
+to = "theme.lua"

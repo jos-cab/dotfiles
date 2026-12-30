@@ -1,0 +1,143 @@
+/* Wofi theme */
+
+/* The box inside draws the surface: GTK leaves the corners of a rounded window white. */
+window {
+	margin: 0px;
+	background-color: transparent;
+	font-family: "{{ fonts.ui.family }}";
+	font-size: {{ fonts.ui.size }}pt;
+	font-weight: bold;
+}
+
+/* Override any default wofi borders */
+.window-frame {
+	border: none;
+	border-radius: 0px;
+}
+
+/* Outer box */
+#outer-box {
+	margin: 0px;
+	padding: 6px;
+	border: 1px solid {{ role.line }};
+	border-radius: 12px;
+	background-color: {{ role.background }};
+}
+
+/* Input field */
+#input {
+	margin: 0px 0px 6px 0px;
+	padding: 6px 10px;
+	border: 2px solid {{ role.surface }};
+	border-radius: 8px;
+	background-color: {{ role.background_alt }};
+	color: {{ role.foreground }};
+	font-size: {{ fonts.ui.size }}pt;
+	font-weight: bold;
+}
+
+#input:focus {
+	border-color: {{ role.accent }};
+	background-color: {{ role.background }};
+	outline: none;
+}
+
+/* Scrollable area */
+#scroll {
+	margin: 0px;
+	padding: 0px;
+	border: none;
+	background-color: transparent;
+}
+
+/* Inner box */
+#inner-box {
+	margin: 0px;
+	padding: 0px;
+	border: none;
+	background-color: transparent;
+}
+
+/* Entry items */
+#entry {
+	margin: 1px 0px;
+	padding: 6px 10px;
+	border: none;
+	border-radius: 6px;
+	background-color: transparent;
+	color: {{ role.foreground }};
+	font-size: {{ fonts.ui.size }}pt;
+}
+
+#entry:hover {
+	background-color: {{ role.surface }};
+	color: {{ role.foreground }};
+}
+
+#entry:selected {
+	background-color: {{ role.accent }};
+	color: {{ role.on_accent }};
+	font-weight: bold;
+}
+
+/* Text within entries */
+#text {
+	margin: 0px;
+	padding: 0px;
+	color: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+/* Icons */
+#img {
+	margin: 0px 8px 0px 0px;
+	padding: 0px;
+	border: none;
+	background-color: transparent;
+}
+
+/* No results message */
+#no-results {
+	margin: 0px;
+	padding: 16px;
+	border: none;
+	background-color: transparent;
+	color: {{ role.foreground_dim }};
+	font-size: {{ fonts.ui.size }}pt;
+}
+
+/* Scrollbar */
+scrollbar {
+	background-color: transparent;
+	border: none;
+}
+
+scrollbar slider {
+	background-color: {{ role.surface }};
+	border: none;
+	border-radius: 4px;
+	min-width: 6px;
+}
+
+scrollbar slider:hover {
+	background-color: {{ role.surface_hover }};
+}
+
+scrollbar slider:active {
+	background-color: {{ role.accent }};
+}
+
+/* Remove outlines and default borders */
+* {
+	outline: none;
+}
+
+/* Override any GTK/wofi default styling that might interfere */
+window decoration,
+window headerbar,
+window .titlebar {
+	border: none;
+	border-radius: 0px;
+	background: transparent;
+}

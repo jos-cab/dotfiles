@@ -16,9 +16,9 @@ from gi.repository import GdkPixbuf, GLib, Gtk, GtkLayerShell
 def playerctl(*args):
     try:
         return subprocess.check_output(
-            ["playerctl", *args], text=True, stderr=subprocess.DEVNULL
+            ["playerctl", *args], text=True, stderr=subprocess.DEVNULL, timeout=2
         ).strip()
-    except subprocess.CalledProcessError:
+    except (OSError, subprocess.SubprocessError):  # no player, or one that hangs
         return ""
 
 
@@ -26,15 +26,18 @@ def metadata():
     values = playerctl(
         "metadata",
         "--format",
-        "{{title}}\\t{{artist}}\\t{{mpris:artUrl}}\\t{{mpris:length}}\\t{{playerName}}",
+        "{{title}}\\t{{artist}}\\t{{mpris:artUrl}}\\t{{mpris:length}}\\t{{playerName}}\\t{{status}}\\t{{position}}",
     )
-    return (values.split("\\t", 4) + [""] * 5)[:5]
+    return (values.split("\\t", 6) + [""] * 7)[:7]
 
 
 def command(*args):
-    subprocess.run(
-        ["playerctl", *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-    )
+    try:
+        subprocess.run(
+            ["playerctl", *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
 
 
 class PlayerPopup(Gtk.Window):
@@ -55,18 +58,21 @@ class PlayerPopup(Gtk.Window):
         self.connect("destroy", Gtk.main_quit)
         self.dragging = False
         self.art_url = ""
-        self.art_path = os.path.join(tempfile.gettempdir(), "waybar-mpris-art")
+        self.art_path = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir(), "waybar-mpris-art")
 
         css = Gtk.CssProvider()
         css.load_from_data(
-            b"window { background: #272a2e; color: #d8dee0; border: 2px solid #81757d; border-radius: 14px; } button { background: #30363b; color: #d8dee0; border-radius: 8px; } scale trough { background: #39464e; min-height: 6px; } scale highlight { background: #81757d; } scale slider { background: #d8dee0; border: 0; }"
+            # Colour names that every GTK3 theme defines, so the popup follows the desktop.
+            b"window { background: transparent; } #popup { background: @theme_bg_color; color: @theme_fg_color; border: 2px solid @theme_selected_bg_color; border-radius: 14px; } button { background: alpha(@theme_fg_color, 0.08); color: @theme_fg_color; border-radius: 8px; } button:hover { background: alpha(@theme_fg_color, 0.16); } scale trough { background: alpha(@theme_fg_color, 0.2); min-height: 6px; } scale highlight { background: @theme_selected_bg_color; } scale slider { background: @theme_fg_color; border: 0; }"
         )
         Gtk.StyleContext.add_provider_for_screen(
             Gtk.Window.get_screen(self), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )
         root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         root.set_border_width(14)
-        self.add(root)
+        frame = Gtk.EventBox(name="popup")
+        frame.add(root)
+        self.add(frame)
 
         self.art = Gtk.Image()
         self.art.set_size_request(112, 112)
@@ -102,7 +108,7 @@ class PlayerPopup(Gtk.Window):
         for button in (self.previous, self.play, self.next):
             controls.pack_start(button, True, True, 0)
         self.show_all()
-        GLib.idle_add(self.update)
+        self.update()  # not idle_add: it returns True, which would repeat it without a pause
         GLib.timeout_add(500, self.update)
 
     def begin_seek(self, _, event):
@@ -118,22 +124,21 @@ class PlayerPopup(Gtk.Window):
         return False
 
     def update(self):
-        title, artist, art_url, raw_length, player = metadata()
-        status = playerctl("status")
+        title, artist, art_url, raw_length, player, status, raw_position = metadata()
         self.play.set_label("󰏤" if status == "Playing" else "󰐊")
         length = float(raw_length or 0) / 1000000
-        position = float(playerctl("position") or 0)
+        position = float(raw_position or 0) / 1000000
         self.title.set_text(title or "Nothing playing")
         self.artist.set_text(artist or player)
         self.progress.set_range(0, length or 1)
         if not self.dragging:
             self.progress.set_value(min(position, length) if length else 0)
+        if art_url == self.art_url:
+            return True
+        self.art_url = art_url
         if art_url.startswith("file://"):
-            path = art_url[7:]
-            if os.path.exists(path):
-                self.art.set_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 112, 112, True))
-        elif art_url.startswith("http") and art_url != self.art_url:
-            self.art_url = art_url
+            self.set_art(art_url[7:])
+        elif art_url.startswith("http"):
             threading.Thread(target=self.load_art, args=(art_url,), daemon=True).start()
         return True
 
@@ -142,13 +147,13 @@ class PlayerPopup(Gtk.Window):
             data = urlopen(art_url, timeout=2).read()
             with open(self.art_path, "wb") as image:
                 image.write(data)
-            GLib.idle_add(self.set_art)
+            GLib.idle_add(self.set_art, self.art_path)
         except Exception:
             pass
 
-    def set_art(self):
+    def set_art(self, path):
         try:
-            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(self.art_path, 112, 112, True)
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 112, 112, True)
             self.art.set_from_pixbuf(pixbuf)
         except Exception:
             pass

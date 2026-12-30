@@ -1,0 +1,88 @@
+/* libadwaita's own variables; it draws every state from them. */
+/* The old names, which applications such as Rnote still use in their own CSS. */
+@define-color window_bg_color {{ role.background }};
+@define-color window_fg_color {{ role.foreground }};
+@define-color view_bg_color {{ role.view }};
+@define-color view_fg_color {{ role.foreground }};
+@define-color headerbar_bg_color {{ role.chrome }};
+@define-color headerbar_fg_color {{ role.foreground }};
+@define-color sidebar_bg_color {{ role.chrome }};
+@define-color sidebar_fg_color {{ role.foreground }};
+@define-color card_bg_color {{ role.card }};
+@define-color card_fg_color {{ role.foreground }};
+@define-color popover_bg_color {{ role.raised }};
+@define-color popover_fg_color {{ role.foreground }};
+@define-color dialog_bg_color {{ role.raised }};
+@define-color dialog_fg_color {{ role.foreground }};
+@define-color headerbar_backdrop_color {{ role.background }};
+@define-color sidebar_backdrop_color {{ role.chrome | mix(role.background, 0.5) }};
+@define-color sidebar_border_color {{ role.line }};
+@define-color thumbnail_bg_color {{ role.card }};
+@define-color thumbnail_fg_color {{ role.foreground }};
+@define-color accent_color {{ role.accent | readable(role.raised) }};
+@define-color accent_bg_color {{ role.accent }};
+@define-color accent_fg_color {{ role.on_accent }};
+@define-color error_color {{ role.error | readable(role.raised) }};
+@define-color error_bg_color {{ role.error }};
+@define-color error_fg_color {{ role.on_error }};
+@define-color destructive_color {{ role.error | readable(role.raised) }};
+@define-color destructive_bg_color {{ role.error }};
+@define-color destructive_fg_color {{ role.on_error }};
+@define-color success_color {{ role.success | readable(role.raised) }};
+@define-color success_bg_color {{ role.success }};
+@define-color success_fg_color {{ role.on_success }};
+@define-color warning_color {{ role.warning | readable(role.raised) }};
+@define-color warning_bg_color {{ role.warning }};
+@define-color warning_fg_color {{ role.on_warning }};
+
+:root {
+	--window-bg-color: {{ role.background }};
+	--window-fg-color: {{ role.foreground }};
+	--view-bg-color: {{ role.view }};
+	--view-fg-color: {{ role.foreground }};
+	--headerbar-bg-color: {{ role.chrome }};
+	--headerbar-fg-color: {{ role.foreground }};
+	--sidebar-bg-color: {{ role.chrome }};
+	--sidebar-fg-color: {{ role.foreground }};
+	--card-bg-color: {{ role.card }};
+	--card-fg-color: {{ role.foreground }};
+	--popover-bg-color: {{ role.raised }};
+	--popover-fg-color: {{ role.foreground }};
+	--dialog-bg-color: {{ role.raised }};
+	--dialog-fg-color: {{ role.foreground }};
+	--headerbar-backdrop-color: {{ role.background }};
+	--sidebar-backdrop-color: {{ role.chrome | mix(role.background, 0.5) }};
+	--sidebar-border-color: {{ role.line }};
+	--thumbnail-bg-color: {{ role.card }};
+	--thumbnail-fg-color: {{ role.foreground }};
+	--accent-color: {{ role.accent | readable(role.raised) }};
+	--accent-bg-color: {{ role.accent }};
+	--accent-fg-color: {{ role.on_accent }};
+	--error-color: {{ role.error | readable(role.raised) }};
+	--error-bg-color: {{ role.error }};
+	--error-fg-color: {{ role.on_error }};
+	--destructive-color: {{ role.error | readable(role.raised) }};
+	--destructive-bg-color: {{ role.error }};
+	--destructive-fg-color: {{ role.on_error }};
+	--success-color: {{ role.success | readable(role.raised) }};
+	--success-bg-color: {{ role.success }};
+	--success-fg-color: {{ role.on_success }};
+	--warning-color: {{ role.warning | readable(role.raised) }};
+	--warning-bg-color: {{ role.warning }};
+	--warning-fg-color: {{ role.on_warning }};
+	--secondary-sidebar-bg-color: {{ role.chrome | mix(role.background, 0.5) }};
+	--secondary-sidebar-fg-color: {{ role.foreground }};
+	--secondary-sidebar-backdrop-color: {{ role.background }};
+	--secondary-sidebar-border-color: {{ role.line }};
+	--overview-bg-color: {{ role.background_alt }};
+	--overview-fg-color: {{ role.foreground }};
+}
+
+/* libadwaita uses black tooltips with every palette. */
+tooltip.background {
+	background-color: {{ role.raised }};
+	border: 1px solid {{ role.line }};
+}
+tooltip.background label {
+	color: {{ role.foreground }};
+}

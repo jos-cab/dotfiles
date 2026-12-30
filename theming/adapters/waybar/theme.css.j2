@@ -1,0 +1,16 @@
+/* Every palette colour and role, for use as @name in style.css and dock.css. */
+{% for name, value in palette | dictsort %}
+@define-color {{ name }} {{ value }};
+{% endfor %}
+{% for name, value in role | dictsort %}
+@define-color {{ name }} {{ value }};
+{% endfor %}
+/* Palette colours that are used for text, lightened or darkened until they are readable. */
+{% for name in ("peach", "sky") %}
+@define-color {{ name }}_text {{ palette[name] | readable(role.background_alt) }};
+{% endfor %}
+
+* {
+	font-family: "{{ fonts.ui.family }}";
+	font-size: {{ (fonts.ui.size * options.font_scale) | round(2) }}pt;
+}

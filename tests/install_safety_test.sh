@@ -148,7 +148,7 @@ assert test ! -e "$HOME/.config/hypr/b.bak"
 fixture signal_int
 mkdir -p "$TEST_ROOT/hyprland"; printf a > "$TEST_ROOT/hyprland/a"; printf b > "$TEST_ROOT/hyprland/b"
 set +e
-(cd "$TEST_ROOT" && env INSTALL_SIGNAL_AFTER=1 INSTALL_SIGNAL_KIND=INT bash ./install.sh --yes >/dev/null 2>&1)
+(cd "$TEST_ROOT" && env --default-signal=INT INSTALL_SIGNAL_AFTER=1 INSTALL_SIGNAL_KIND=INT bash ./install.sh --yes >/dev/null 2>&1)
 status=$?
 set -e
 [ "$status" -ne 0 ] || fail 'SIGINT setup succeeded'
@@ -161,4 +161,20 @@ status=$?
 set -e
 [ "$status" -ne 0 ] || fail 'SIGTERM setup succeeded'
 assert test ! -e "$HOME/.config"
+fixture rerun
+run_install; run_install
+assert test ! -e "$HOME/.config/kitty/kitty.conf.bak"
+assert test ! -L "$HOME/.config/kitty/kitty.conf.bak"
+# A rerun that fails keeps the links that were already right.
+mkdir "$TEST_ROOT/mako"; printf x > "$TEST_ROOT/mako/config"
+INSTALL_FAIL_AFTER=1
+set +e; run_install; status=$?; set -e
+[ "$status" -ne 0 ] || fail 'rerun failure succeeded'
+assert test -L "$HOME/.config/kitty/kitty.conf"
+assert test ! -e "$HOME/.config/mako"
+fixture other_shell
+mkdir "$TEST_ROOT/zsh"; printf x > "$TEST_ROOT/zsh/zshrc"
+export SHELL=/bin/bash
+run_install </dev/null
+assert test -L "$HOME/.zshrc"
 printf 'ok: install safety tests\n'

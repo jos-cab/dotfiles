@@ -11,7 +11,7 @@
 
 - Never read secrets, credentials, keys, or ignored local files. Respect `opencode.jsonc` denials.
 - Treat `$HOME`, `~/.config`, `/etc`, services, packages, and application preferences as user or system state.
-- Do not run `install.sh`, `theme`, `themes/apply`, updaters, or scripts that may modify the system, configurations, packages, services, or applications, unless explicitly requested by the user.
+- Do not run `install.sh`, `theme`, `theming/sys-theme` (except with `--home` or `--dry-run`), updaters, or scripts that may modify the system, configurations, packages, services, or applications, unless explicitly requested by the user.
 - Do not use `sudo`, install packages, change the login shell, manage services, or modify submodules without explicit authorization.
 - Before changing paths that might replace files, links, or directories, inspect effects, destinations, and existing recovery. Do not delete unrequested files.
 
@@ -21,7 +21,7 @@
 - Keep changes minimal, localized, and consistent with existing style. Do not modify functionality outside the requested scope.
 - Distinguish confirmed facts from hypotheses. Do not document unverified behavior.
 - For installers, themes, maintenance scripts, system configurations, or privileged changes: static review first; require explicit authorization before any mutating execution.
-- `themes/apply` modifies versioned files and can modify external state; do not run it during development tasks without explicit authorization.
+- `sys-theme apply`, `set` and `rollback` change `~/.config` and reload the desktop; do not run them during development tasks without explicit authorization. Test with `--home DIR`.
 
 ## Validation
 

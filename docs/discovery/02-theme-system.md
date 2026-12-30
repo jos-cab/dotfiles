@@ -1,5 +1,8 @@
 # Audit: `theme` and `themes/apply`
 
+> Historical: describes the repository before December 2026, when `themes/` and
+> `themes/apply` were replaced by [`theming/`](../../theming/README.md).
+
 > Static inspection. No scripts were executed. Evidence `file:line`.
 
 ## Facts

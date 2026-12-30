@@ -1,0 +1,12 @@
+schema = 1
+restart = "Zathura"
+description = "Zathura colours and interface font; zathurarc must contain: include theme"
+detect = "zathura"
+
+[[render]]
+template = "theme.j2"
+output = "theme"
+
+[[link]]
+path = "zathura/theme"
+to = "theme"

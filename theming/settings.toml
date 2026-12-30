@@ -1,0 +1,19 @@
+# Defaults for the whole desktop. Do not edit these for one machine: use
+# ~/.config/dotfiles-theme/config.toml, which takes the same keys and wins.
+[theme]
+name = "solitary-massif"
+
+# One font everywhere. ui_family, document_family, monospace_family and
+# document_size are optional and override it for one purpose.
+[fonts]
+family = "JetBrainsMono Nerd Font"
+ui_size = 10
+monospace_size = 12
+
+[icons]
+theme = "Papirus-Dark"
+light_theme = "Papirus-Light" # used instead of `theme` by light presets
+
+[cursor]
+theme = "Qogir-cursors"
+size = 24

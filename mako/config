@@ -13,10 +13,8 @@ anchor=top-right
 default-timeout=5000
 
 # Style configuration
-# Catppuccin Mocha Theme
-background-color=#272a2eFF
-text-color=#d8dee0FF
-border-color=#81757dee
+# Colours and font come from the active theme (theming/README.md)
+include=~/.config/mako/theme
 border-size=2
 border-radius=12
 padding=10

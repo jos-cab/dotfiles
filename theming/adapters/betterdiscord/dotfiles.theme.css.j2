@@ -1,0 +1,369 @@
+{% set d = role | design(theme.variant) -%}
+{% set dark = theme.variant == "dark" -%}
+{% macro ink(alpha) %}rgba({{ d.fore }}, {{ alpha }}){% endmacro -%}
+{% macro tint(alpha) %}rgba({{ d.accent_rgb }}, {{ alpha }}){% endmacro -%}
+/**
+ * @name Dotfiles
+ * @author sys-theme
+ * @description {{ theme.name }}, made for Discord. Generated: changes here are lost.
+ * @version 1.0.0
+ */
+
+/* 1. Ramps. All of Discord's colours come from these, see plugin.py. */
+:root {
+{{ d | discord_ramps("dark") }}
+}
+:root.theme-light {
+{{ d | discord_ramps("light") }}
+}
+
+/* 2. Planes, texts and states: where a step of a ramp is not exact enough.
+   The five classes are repeated because Discord sets all of them again on some panels. */
+:root, .theme-dark, .theme-darker, .theme-midnight, .theme-light {
+	color-scheme: {{ theme.variant }};
+
+	--background-base-lowest: {{ d.desk }};
+	--background-base-lower: {{ d.main }};
+	--background-base-low: {{ d.main }};
+	--background-surface-high: {{ d.raised if dark else d.main }};
+	--background-surface-higher: {{ d.float }};
+	--background-surface-highest: {{ d.float }};
+	--background-secondary-alt: {{ d.raised }};
+	--background-tertiary: {{ d.side }};
+	--background-floating: {{ d.float }};
+	--app-frame-background: {{ d.desk }};
+	--app-frame-border: transparent;
+	--home-background: {{ d.main }};
+	--chat-background: {{ d.main }};
+	--channel-background-default: {{ d.side }};
+	--bg-surface-raised: {{ d.float }};
+	--panel-bg: {{ d.raised }};
+	--modal-background: {{ d.raised if dark else d.main }};
+	--modal-footer-background: {{ d.raised if dark else d.main }};
+	--card-background-default: {{ ink(0.05) }};
+	--card-border-default: {{ ink(0.08) }};
+	--card-secondary-bg: {{ ink(0.05) }};
+	--background-scrim: rgba(0, 0, 0, {{ 0.6 if dark else 0.38 }});
+
+	--background-mod-muted: {{ ink(0.03) }};
+	--background-mod-subtle: {{ ink(0.06) }};
+	--background-mod-normal: {{ ink(0.10) }};
+	--background-mod-strong: {{ ink(0.15) }};
+	--interactive-background-default: {{ ink(0.05) }};
+	--interactive-background-hover: {{ ink(0.06) }};
+	--interactive-background-active: {{ ink(0.09) }};
+	--interactive-background-selected: {{ ink(0.11) }};
+	--interactive-accent-background-default: {{ ink(0.08) }};
+	--interactive-accent-background-hover: {{ d.accent }};
+	--interactive-accent-background-selected: {{ d.accent }};
+	--interactive-accent-background-active: {{ d.accent_press }};
+
+	--border-muted: {{ ink(0.05) }};
+	--border-subtle: {{ ink(0.08) }};
+	--border-normal: {{ ink(0.14) }};
+	--border-strong: {{ ink(0.30) }};
+	--border-focus: {{ d.accent }};
+
+	--text-strong: {{ d.strong }};
+	--text-default: {{ d.text }};
+	--text-subtle: {{ d.dim }};
+	--text-muted: {{ d.faint }};
+	--text-link: {{ d.link }};
+	--text-brand: {{ d.accent_text }};
+	--text-feedback-critical: {{ d.red_text }};
+	--text-feedback-positive: {{ d.green_text }};
+	--text-feedback-warning: {{ d.yellow_text }};
+	--text-feedback-info: {{ d.blue_text }};
+	--text-status-online: {{ d.green_text }};
+	--text-status-idle: {{ d.yellow_text }};
+	--text-status-dnd: {{ d.red_text }};
+	--text-status-offline: {{ d.faint }};
+	--text-voice-connected: {{ d.green_text }};
+	--header-primary: {{ d.strong }};
+	--header-secondary: {{ d.dim }};
+	--channels-default: {{ d.dim }};
+	--channel-icon: {{ d.faint }};
+	--interactive-text-default: {{ d.dim }};
+	--interactive-text-hover: {{ d.strong }};
+	--interactive-text-active: {{ d.strong }};
+	--interactive-icon-default: {{ d.dim }};
+	--interactive-icon-hover: {{ d.strong }};
+	--interactive-icon-active: {{ d.strong }};
+	--interactive-muted: {{ d.faint | mix(d.side, 0.35) }};
+	--icon-strong: {{ d.strong }};
+	--icon-default: {{ d.text }};
+	--icon-subtle: {{ d.dim }};
+	--icon-muted: {{ d.faint }};
+	--icon-link: {{ d.link }};
+	--icon-brand: {{ d.accent_text }};
+
+	/* Presence keeps its meaning in every palette: green, yellow, red, grey. */
+{% for name, value in {"online": d.green, "idle": d.yellow, "dnd": d.red, "offline": d.faint}.items() %}
+	--status-{{ name }}: {{ value }};
+	--icon-status-{{ name }}: {{ value }};
+{% endfor %}
+	--status-positive: {{ d.green }};
+	--status-warning: {{ d.yellow }};
+	--status-danger: {{ d.red }};
+	--status-speaking: {{ d.green }};
+	--icon-voice-connected: {{ d.green_text }};
+	--icon-voice-speaking: {{ d.green_text }};
+	--icon-voice-muted: {{ d.red_text }};
+	--icon-voice-disconnected: {{ d.faint }};
+	--icon-feedback-critical: {{ d.red_text }};
+	--icon-feedback-positive: {{ d.green_text }};
+	--icon-feedback-warning: {{ d.yellow_text }};
+	--icon-feedback-info: {{ d.blue_text }};
+	--icon-feedback-notification: {{ d.red_text }};
+
+{% for name, colour in {"critical": "red", "positive": "green", "warning": "yellow", "info": "blue"}.items() %}
+	--background-feedback-{{ name }}: {{ d[colour ~ "_soft"] }};
+	--border-feedback-{{ name }}: rgba({{ d[colour ~ "_rgb"] }}, 0.55);
+	--inlinenotice-border-{{ name }}: rgba({{ d[colour ~ "_rgb"] }}, 0.55);
+	--notice-background-{{ name }}: {{ d[colour] }};
+	--notice-text-{{ name }}: {{ d["on_" ~ colour] }};
+{% endfor %}
+	--background-feedback-notification: {{ d.red }};
+	--badge-notification-background: {{ d.red }};
+	--badge-notification-text: {{ d.on_red }};
+	--badge-notification-border: transparent;
+	--badge-critical-background: {{ d.red }};
+	--badge-critical-text: {{ d.on_red }};
+	--badge-success-background: {{ d.green }};
+	--badge-success-text: {{ d.on_green }};
+	--badge-warning-background: {{ d.yellow }};
+	--badge-warning-text: {{ d.on_yellow }};
+	--badge-primary-background: {{ d.accent }};
+	--badge-primary-border: transparent;
+	--badge-primary-text: {{ d.on_accent }};
+
+	/* Buttons: one accent for the main action, quiet for the rest. */
+{% for state, fill in {"default": d.accent, "hover": d.accent_hover, "active": d.accent_press}.items() %}
+	--control-primary-background-{{ state }}: {{ fill }};
+	--control-primary-border-{{ state }}: transparent;
+	--control-primary-text-{{ state }}: {{ d.on_accent }};
+	--control-primary-icon-{{ state }}: {{ d.on_accent }};
+	--control-expressive-text-{{ state }}: {{ d.on_accent }};
+	--control-expressive-icon-{{ state }}: {{ d.on_accent }};
+	--control-critical-secondary-text-{{ state }}: {{ d.red_text }};
+	--control-critical-secondary-icon-{{ state }}: {{ d.red_text }};
+{% endfor %}
+{% for state, alpha in {"default": 0.09, "hover": 0.14, "active": 0.18}.items() %}
+	--control-secondary-background-{{ state }}: {{ ink(alpha) }};
+	--control-secondary-border-{{ state }}: transparent;
+	--control-secondary-text-{{ state }}: {{ d.text }};
+	--control-secondary-icon-{{ state }}: {{ d.text }};
+	--control-critical-secondary-background-{{ state }}: rgba({{ d.red_rgb }}, {{ alpha + 0.03 }});
+	--control-critical-secondary-border-{{ state }}: transparent;
+{% endfor %}
+{% for kind, colour in {"critical-primary": "red", "connected": "green"}.items() %}
+{% for state, weight in {"default": 0, "hover": 0.12, "active": 0.2}.items() %}
+	--control-{{ kind }}-background-{{ state }}: {{ d[colour] | mix(d.main, weight) }};
+	--control-{{ kind }}-border-{{ state }}: transparent;
+	--control-{{ kind }}-text-{{ state }}: {{ d["on_" ~ colour] }};
+	--control-{{ kind }}-icon-{{ state }}: {{ d["on_" ~ colour] }};
+{% endfor %}
+{% endfor %}
+	--button-outline-primary-text: {{ d.text }};
+
+{% for name in ("checkbox", "radio", "switch") %}
+	--{{ name }}-background-selected-default: {{ d.accent }};
+	--{{ name }}-background-selected-hover: {{ d.accent_hover }};
+	--{{ name }}-background-active: {{ d.accent_press }};
+	--{{ name }}-border-selected-default: transparent;
+	--{{ name }}-border-selected-hover: transparent;
+	--{{ name }}-background-default: {{ ink(0.06 if name != "switch" else 0.14) }};
+	--{{ name }}-background-hover: {{ ink(0.10 if name != "switch" else 0.20) }};
+	--{{ name }}-border-default: {{ ink(0.34) }};
+	--{{ name }}-border-hover: {{ ink(0.5) }};
+{% endfor %}
+	--checkbox-icon-active: {{ d.on_accent }};
+	--radio-thumb-background-active: {{ d.on_accent }};
+	--switch-thumb-background-default: {{ d.strong if dark else "white" }};
+	--switch-thumb-background-selected-default: {{ d.on_accent }};
+	--switch-thumb-icon-active: {{ d.accent }};
+
+	--input-background-default: {{ d.side if dark else d.raised }};
+	--input-border-default: {{ ink(0.12) }};
+	--input-border-hover: {{ ink(0.22) }};
+	--input-border-active: {{ d.accent }};
+	--input-text-default: {{ d.text }};
+	--input-icon-default: {{ d.faint }};
+	--input-placeholder-text-default: {{ d.faint }};
+	--channel-text-area-placeholder: {{ d.faint }};
+	--chat-background-default: {{ d.raised }};
+	--channeltextarea-background: {{ d.raised }};
+	--chat-border: {{ ink(0.08) }};
+
+	/* Messages. A mention of the user is the one thing in a chat that is tinted. */
+	--message-background-hover: {{ ink(0.035) }};
+	--message-mentioned-background-default: {{ tint(0.10) }};
+	--message-mentioned-background-hover: {{ tint(0.14) }};
+	--message-highlight-background-default: {{ tint(0.16) }};
+	--message-highlight-background-hover: {{ tint(0.12) }};
+	--mention-foreground: {{ d.accent_text }};
+	--mention-background: {{ tint(0.16) }};
+	--embed-background: {{ d.raised }};
+	--embed-background-alternate: {{ d.raised }};
+	--spoiler-hidden-background: {{ d.faint | mix(d.main, 0.62) }};
+	--spoiler-hidden-background-hover: {{ d.faint | mix(d.main, 0.5) }};
+	--spoiler-revealed-background: {{ ink(0.08) }};
+	--reaction-background-default: {{ ink(0.06) }};
+	--reaction-background-hover: {{ ink(0.10) }};
+	--reaction-border-default: transparent;
+	--reaction-border-hover: {{ ink(0.16) }};
+	--reaction-text-default: {{ d.dim }};
+	--reaction-background-reacted-default: {{ tint(0.18) }};
+	--reaction-background-reacted-hover: {{ tint(0.24) }};
+	--reaction-border-reacted-default: {{ tint(0.6) }};
+	--reaction-text-reacted-default: {{ d.accent_text }};
+
+	--background-code: {{ d.side if dark else d.raised }};
+	--text-code: {{ d.text }};
+{% set code = d.float if dark else d.side %}
+{% for names, colour in (
+	(("keyword", "operator", "section"), palette.mauve), (("string", "addition", "regexp"), palette.green),
+	(("number", "builtin", "decorator"), palette.peach), (("title", "link", "namespace"), palette.blue),
+	(("type", "attribute"), palette.yellow), (("property", "bullet", "tag"), palette.teal),
+	(("escape",), palette.pink), (("deletion", "error"), palette.red)) %}
+{% for name in names %}
+	--text-code-{{ name }}: {{ colour | readable(code) }};
+{% endfor %}
+{% endfor %}
+	--text-code-comment: {{ d.faint }};
+	--text-code-variable: {{ d.text }};
+
+	--scrollbar-thin-thumb: {{ ink(0.22) }};
+	--scrollbar-auto-thumb: {{ ink(0.22) }};
+	--scrollbar-auto-scrollbar-color-thumb: {{ ink(0.22) }};
+	--scrollbar-auto-scrollbar-color-track: transparent;
+	--tabs-indicator-default: {{ d.accent }};
+	--tabs-indicator-overlay: {{ d.accent }};
+	--progressbar-indicator-background: {{ d.accent }};
+	--slider-indicator-background: {{ d.accent }};
+	--user-profile-overlay-background: {{ ink(0.06) }};
+	--user-profile-overlay-background-hover: {{ ink(0.10) }};
+	--user-profile-border: {{ ink(0.08) }};
+	--elevation-low: 0 1px 2px rgba(0, 0, 0, {{ 0.24 if dark else 0.08 }});
+	--elevation-medium: 0 4px 12px rgba(0, 0, 0, {{ 0.28 if dark else 0.12 }});
+	--elevation-high: 0 10px 32px rgba(0, 0, 0, {{ 0.40 if dark else 0.18 }});
+}
+
+/* 3. Layout. Navigation and content are two panels on the desk, which holds the servers.
+   Class names end in a hash that changes with Discord, so only their start is used: if one
+   is renamed, that panel goes back to Discord's own layout and keeps the colours. */
+:root {
+	--dotfiles-gap: 8px;
+	--dotfiles-radius: 12px;
+}
+[class^="wrapper_"][class*=" guilds_"] {
+	background: transparent;
+}
+[class^="sidebar_"] > [class*="sidebarList_"] {
+	margin-bottom: calc(var(--custom-app-panels-height, 58px) + var(--dotfiles-gap) * 2);
+	background: {{ d.side }};
+	border: 1px solid {{ ink(0.06) }};
+	border-radius: var(--dotfiles-radius);
+	overflow: hidden;
+}
+[class*="sidebarList_"] > nav {
+	background: transparent;
+}
+[class^="page_"] {
+	width: calc(100% - var(--dotfiles-gap) * 2);
+	height: calc(100% - var(--dotfiles-gap));
+	margin: 0 var(--dotfiles-gap);
+	background: {{ d.main }};
+	border: 1px solid {{ ink(0.06) }};
+	border-radius: var(--dotfiles-radius);
+	overflow: hidden;
+}
+[class^="page_"] > div > [class^="chat_"] {
+	background: transparent;
+	border: 0;
+}
+[class^="sidebar_"] > [class^="panels_"] {
+	background: {{ d.raised if dark else d.main }};
+	border-color: {{ ink(0.06) }};
+	border-radius: var(--dotfiles-radius);
+}
+/* The list of members is navigation too. */
+[class^="page_"] [class^="content_"] > [class^="container_"]:has(> aside[class^="membersWrap_"]),
+[class^="page_"] [class*="members_"],
+[class^="page_"] [class*="members_"] [class^="member_"] {
+	background: {{ d.side | mix(d.main, 0.35) }};
+}
+[class^="page_"] [class*="members_"] [class^="member_"]:hover {
+	background: transparent;
+}
+
+/* 4. Details */
+/* Hyprland closes and moves windows. */
+[class*="winButton"] {
+	display: none !important;
+}
+/* Discord writes these two in white, whatever is behind them. */
+[class*="numberBadge_"][style*="badge-notification"] {
+	color: {{ d.on_red }};
+}
+{% for name, colour in {"Red": "red", "Green": "green", "Brand": "accent"}.items() %}
+[class*="lookFilled_"][class*="color{{ name }}_"] {
+	color: {{ d["on_" ~ colour] }};
+}
+{% endfor %}
+/* Switches are painted by a script, in Discord's own blue. */
+[class^="switchIndicator_"] {
+	background-color: {{ ink(0.14) }} !important;
+}
+label:has(:checked) > [class^="switchIndicator_"] {
+	background-color: {{ d.accent }} !important;
+}
+label:has(:checked) > [class^="switchIndicator_"] rect {
+	fill: {{ d.on_accent }};
+}
+/* The icon beside "In voice"; Discord writes its green into it. */
+[fill^="#45a3" i] {
+	fill: {{ d.green }};
+}
+/* Presence dots have their colour in the drawing too. */
+{% for name, value in {"online": d.green, "idle": d.yellow, "dnd": d.red, "offline": d.faint}.items() %}
+[mask*="mask-status-{{ name }}"] {
+	fill: {{ value }};
+}
+{% endfor %}
+/* The line beside a mention, in the colour of its text instead of yellow. */
+[class*="mentioned_"]::before {
+	background: {{ d.accent }} !important;
+}
+/* A selected channel is marked with the accent as well as with a lighter tile. */
+[class*="modeSelected_"] [class^="link_"] {
+	background-image: linear-gradient({{ d.accent }}, {{ d.accent }});
+	background-position: 0 50%;
+	background-repeat: no-repeat;
+	background-size: 3px 16px;
+}
+/* The logo and the round buttons under the servers. */
+[class^="childWrapper_"], [class^="circleIconButton_"] {
+	background: {{ d.side if dark else d.main }};
+	color: {{ d.dim }};
+}
+[class^="circleIconButton_"]:hover, [class*="selected_"] > [class^="circleIconButton_"] {
+	background: {{ d.accent }};
+	color: {{ d.on_accent }};
+}
+/* Menus and dialogs are the only things with a shadow. */
+[class^="menu_"], [class*=" menu_"], [class^="autocomplete_"] {
+	background: {{ d.float }};
+	border: 1px solid {{ ink(0.10) }};
+	box-shadow: var(--elevation-high);
+}
+::selection {
+	background: {{ tint(0.38) }};
+	color: {{ d.strong }};
+}
+{% if not dark %}
+/* Colours of roles are chosen for a dark window. Darken them; their hue stays. */
+[class*="username_"][style*="color"], [class*="nameContainer_"][style*="color"], [class*="roleColor_"][style*="color"] {
+	filter: brightness(0.68) saturate(1.25);
+}
+{% endif %}

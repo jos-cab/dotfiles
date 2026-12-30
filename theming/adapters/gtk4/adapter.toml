@@ -1,0 +1,40 @@
+schema = 1
+description = "Plain GTK4 apps (without libadwaita), built on adw-gtk3"
+
+[options]
+themes_dir = "/usr/share/themes"
+
+[[requires]]
+path = "{{ options.themes_dir }}/{{ 'adw-gtk3-dark' if theme.variant == 'dark' else 'adw-gtk3' }}/gtk-4.0/gtk.css"
+package = "adw-gtk-theme"
+
+[[conflicts_env]]
+name = "GTK_THEME"
+reason = "it replaces the generated GTK theme and breaks libadwaita"
+
+[[render]]
+template = "gtk.css.j2"
+output = "theme/gtk.css"
+
+# Pinned to its generation, so an older theme name keeps its own colours.
+# When dark is preferred, GTK 4.24 looks for this name and, without it, silently
+# uses its own grey theme instead of gtk.css.
+[[render]]
+template = "gtk-dark.css.j2"
+output = "theme/gtk-dark.css"
+
+[[link]]
+root = "data"
+path = "themes/dotfiles-{{ theme.id }}/gtk-4.0"
+to = "theme"
+pin = "generation"
+
+[[ini]]
+file = "gtk-4.0/settings.ini"
+[ini.set.Settings]
+gtk-theme-name = "dotfiles-{{ theme.id }}"
+gtk-icon-theme-name = "{{ icons.name }}"
+gtk-cursor-theme-name = "{{ cursor.name }}"
+gtk-cursor-theme-size = "{{ cursor.size }}"
+gtk-font-name = "{{ fonts.ui.family }} {{ fonts.ui.size }}"
+gtk-application-prefer-dark-theme = "{{ 1 if theme.variant == 'dark' else 0 }}"

@@ -1,0 +1,23 @@
+schema = 1
+description = "Cursor theme for GTK, XCursor clients and Hyprland"
+
+[[ini]]
+root = "home"
+file = ".icons/default/index.theme"
+[ini.set."Icon Theme"]
+Inherits = "{{ cursor.name }}"
+
+[[gsettings]]
+schema = "org.gnome.desktop.interface"
+key = "cursor-theme"
+value = "{{ cursor.name }}"
+
+[[gsettings]]
+schema = "org.gnome.desktop.interface"
+key = "cursor-size"
+value = "{{ cursor.size }}"
+type = "int"
+
+[[reload]]
+command = ["hyprctl", "setcursor", "{{ cursor.name }}", "{{ cursor.size }}"]
+apply_only = true  # it names this theme's cursor, so it must not run after a rollback

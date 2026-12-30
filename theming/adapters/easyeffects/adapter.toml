@@ -1,0 +1,11 @@
+schema = 1
+description = "EasyEffects: use the colour scheme of the kde adapter"
+detect = "easyeffects"
+restart = "EasyEffects"
+
+# A scheme named in an application's own settings wins over kdeglobals, so a choice
+# made once in its menu would hide every theme.
+[[ini]]
+file = "easyeffectsrc"
+[ini.set.UiSettings]
+ColorScheme = "Dotfiles"

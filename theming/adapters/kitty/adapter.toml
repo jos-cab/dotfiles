@@ -1,0 +1,15 @@
+schema = 1
+description = "Kitty colours and font; kitty.conf must contain: include theme.conf"
+detect = "kitty"
+
+[[render]]
+template = "theme.conf.j2"
+output = "theme.conf"
+
+[[link]]
+path = "kitty/theme.conf"
+to = "theme.conf"
+
+[[reload]]
+command = ["pkill", "-USR1", "-x", "kitty"]
+ok_codes = [0, 1]  # 1: not running

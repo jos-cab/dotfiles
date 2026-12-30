@@ -1,0 +1,11 @@
+-- The palette in the names of the catppuccin plugin.
+return {
+	flavour = "{{ 'mocha' if theme.variant == 'dark' else 'latte' }}",
+	colors = {
+{% for name, value in palette | dictsort %}
+		{{ name }} = "{{ value }}",
+{% endfor %}
+		overlay1 = "{{ palette.overlay0 | mix(palette.subtext0, 0.35) }}",
+		overlay2 = "{{ palette.overlay0 | mix(palette.subtext0, 0.7) }}",
+	},
+}

@@ -1,0 +1,18 @@
+schema = 1
+description = "btop, which Waybar opens from the processor and memory modules"
+detect = "btop"
+restart = "btop"
+
+[[render]]
+template = "dotfiles.theme.j2"
+output = "dotfiles.theme"
+
+[[link]]
+path = "btop/themes/dotfiles.theme"
+to = "dotfiles.theme"
+
+# btop's file has no sections.
+[[ini]]
+file = "btop/btop.conf"
+[ini.set.""]
+color_theme = '"dotfiles"'

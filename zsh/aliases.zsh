@@ -64,7 +64,7 @@ alias serve='python -m http.server'
 alias ports='netstat -tulanp'
 
 # ======= Applications =======
-alias brave='brave --ozone-platform=wayland --enable-features=UseOzonePlatform --password-store=basic --profile-directory="Default"'
+alias brave='brave --profile-directory="Default"'
 
 # ======= Utilities =======
 alias fastfetch='command fastfetch --config "$HOME/.config/fastfetch/config.jsonc"'

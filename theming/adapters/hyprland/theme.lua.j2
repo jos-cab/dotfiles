@@ -1,0 +1,11 @@
+-- Values for the Hyprland config. Load with pcall(require, "theme").
+return {
+    active_border   = "rgba({{ role.accent | bare }}ee)",
+    inactive_border = "rgba({{ role.border | bare }}aa)",
+    shadow          = "rgba({{ role.background | bare }}ee)",
+    background      = "rgba({{ role.background | bare }}ff)",
+    font_family     = "{{ fonts.ui.family }}",
+    font_size       = {{ fonts.ui.size }},
+    cursor_theme    = "{{ cursor.name }}",
+    cursor_size     = {{ cursor.size }},
+}

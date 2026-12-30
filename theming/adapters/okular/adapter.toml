@@ -1,0 +1,11 @@
+schema = 1
+description = "Okular: use the colour scheme of the kde adapter"
+detect = "okular"
+restart = "Okular"
+
+# A scheme named in an application's own settings wins over kdeglobals, so a choice
+# made once in its menu would hide every theme.
+[[ini]]
+file = "okularrc"
+[ini.set.UiSettings]
+ColorScheme = "Dotfiles"

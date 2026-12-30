@@ -21,7 +21,8 @@ require_command() {
 }
 
 capture_selection() {
-  SLURP_ARGS='-b #272a2e99 -s #00000000 -c #81757dff -w 2' \
+  # Colours of the active theme, written by sys-theme.
+  SLURP_ARGS=$(cat "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/slurp-args" 2>/dev/null) \
     grimblast --freeze save area "$IMAGE" || {
     notify "Failed to capture selection"
     exit 1

@@ -1,0 +1,20 @@
+schema = 1
+description = "libadwaita colours, imported by ~/.config/gtk-4.0/gtk.css"
+restart = "GTK4 and libadwaita applications"
+
+[[conflicts_env]]
+name = "GTK_THEME"
+reason = "it replaces the generated GTK theme and breaks libadwaita"
+
+[[render]]
+template = "libadwaita.css.j2"
+output = "libadwaita.css"
+
+[[link]]
+path = "gtk-4.0/dotfiles-libadwaita.css"
+to = "libadwaita.css"
+
+# The rest of that file belongs to the user.
+[[css_import]]
+file = "gtk-4.0/gtk.css"
+name = "dotfiles-libadwaita.css"

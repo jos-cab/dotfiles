@@ -2,7 +2,9 @@
   "name": "dock",
   "layer": "top",
   "position": "bottom",
-  "width": 0,
+  // Any width above 1 stops Waybar from anchoring the surface to both sides. It is
+  // a minimum: the surface grows to fit the icons and leaves the rest clickable.
+  "width": 2,
   "margin-bottom": 10,
   "exclusive": false,
   "passthrough": false,
@@ -16,27 +18,27 @@
   ],
   "custom/terminal": {
     "format": "󰆍",
-    "tooltip": "Terminal",
+    "tooltip-format": "Terminal",
     "on-click": "kitty"
   },
   "custom/files": {
     "format": "󰉋",
-    "tooltip": "Archivos",
+    "tooltip-format": "Archivos",
     "on-click": "thunar"
   },
   "custom/browser": {
     "format": "󰖟",
-    "tooltip": "Brave",
-    "on-click": "brave --ozone-platform=wayland --enable-features=UseOzonePlatform --password-store=basic --profile-directory=Default"
+    "tooltip-format": "Brave",
+    "on-click": "brave --profile-directory=Default"
   },
   "custom/discord": {
     "format": "󰙯",
-    "tooltip": "Discord",
+    "tooltip-format": "Discord",
     "on-click": "discord"
   },
   "custom/spotify": {
     "format": "󰓇",
-    "tooltip": "Spotify",
+    "tooltip-format": "Spotify",
     "on-click": "spotify-launcher"
   }
 }

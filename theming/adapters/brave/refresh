@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Choose the quiet colour scale in every Brave profile that uses the GTK theme.
+
+Usage: refresh [DIRECTORY]
+"""
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+# ui::mojom::BrowserColorVariant. The saturation of its colours is 40 in "tonal spot",
+# Brave's default, and 12 to 20 in "neutral".
+DEFAULT, TONAL_SPOT, NEUTRAL = 0, 1, 2
+SYSTEM_THEME_GTK = 1
+
+
+def running(directory):
+    """Chromium keeps a link named SingletonLock that points at HOST-PID."""
+    try:
+        pid = os.readlink(directory / "SingletonLock").rpartition("-")[2]
+        return b"brave" in Path(f"/proc/{int(pid)}/cmdline").read_bytes()
+    except (OSError, ValueError):
+        return False
+
+
+def update(path):
+    """The new text, or None if there is nothing to change."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("extensions", {}).get("theme", {}).get("system_theme") != SYSTEM_THEME_GTK:
+        return None
+    theme = data.setdefault("browser", {}).setdefault("theme", {})
+    if theme.get("color_variant2", DEFAULT) not in (DEFAULT, TONAL_SPOT):  # done, or chosen by the user
+        return None
+    theme["color_variant2"] = NEUTRAL
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+def main():
+    if len(sys.argv) > 2:
+        sys.exit(__doc__)
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    directory = Path(sys.argv[1]) if len(sys.argv) == 2 else config / "BraveSoftware/Brave-Browser"
+    changes = {}
+    for path in sorted(directory.glob("*/Preferences")):
+        try:
+            text = update(path)
+        except (OSError, ValueError, AttributeError) as error:
+            sys.exit(f"cannot read {path}: {error}")
+        if text is not None:
+            changes[path] = text
+    if changes and running(directory):  # it would overwrite the file when it closes
+        sys.exit("Brave is open: close it and run 'sys-theme apply' again, or hovered tabs stay in a loud colour")
+    for path, text in changes.items():
+        handle, name = tempfile.mkstemp(dir=path.parent, prefix=".Preferences-")  # mode 600, like Brave's
+        with os.fdopen(handle, "w", encoding="utf-8") as file:
+            file.write(text)
+        os.replace(name, path)
+
+
+if __name__ == "__main__":
+    main()

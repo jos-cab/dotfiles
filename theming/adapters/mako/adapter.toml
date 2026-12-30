@@ -1,0 +1,14 @@
+schema = 1
+description = "Mako colours and font; config must contain: include=~/.config/mako/theme"
+detect = "mako"
+
+[[render]]
+template = "theme.j2"
+output = "theme"
+
+[[link]]
+path = "mako/theme"
+to = "theme"
+
+[[reload]]
+command = ["makoctl", "reload"]

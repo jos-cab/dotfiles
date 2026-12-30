@@ -14,6 +14,6 @@ case $SELECTION in
     echo -e "Yes\nNo" | wofi --dmenu --prompt "Confirm Sleep?" | grep -q "Yes" && systemctl suspend
     ;;
   "Logout")
-    echo -e "Yes\nNo" | wofi --dmenu --prompt "Confirm Logout?" | grep -q "Yes" && loginctl terminate-user $(whoami)
+    echo -e "Yes\nNo" | wofi --dmenu --prompt "Confirm Logout?" | grep -q "Yes" && loginctl terminate-user "$(whoami)"
     ;;
 esac

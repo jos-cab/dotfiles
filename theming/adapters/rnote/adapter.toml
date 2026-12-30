@@ -1,0 +1,91 @@
+schema = 1
+description = "Rnote: follow the desktop, the paper of new documents and unchanged pen colours"
+restart = "Rnote"
+detect = "rnote"
+
+# Rnote's own force-dark or force-light would ignore the desktop.
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "color-scheme"
+value = "default"
+
+# Only the colours of the preset for new documents: its size, pattern and layout
+# are kept. Existing documents store their own page and are never touched.
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "document-config-preset"
+merge = true
+value = '{"format": {"border_color": {{ role.muted | floats }}}, "background": {"color": {{ (role.background if theme.variant == "dark" else role.view) | floats }}, "pattern_color": {{ role.line | floats }}}}'
+
+# Pens and the colour picker. `factory` limits this to colours nobody has changed:
+# any other colour, transparent fills and pen widths stay as they are. Rnote stores its
+# pens when it closes, so a change made while it is open does not last.
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "engine-config"
+merge = true
+factory = '{"pens_config": {"brush_config": {"marker_options": {"stroke_color": {"r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0}}, "solid_options": {"stroke_color": {"r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0}}, "textured_options": {"stroke_color": {"r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0}}}, "shaper_config": {"smooth_options": {"stroke_color": {"r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0}}, "rough_options": {"stroke_color": {"r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0}}}, "typewriter_config": {"text_style": {"color": {"r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0}}}}}'
+value = '{"pens_config": {"brush_config": {"marker_options": {"stroke_color": {{ role.foreground | floats }}}, "solid_options": {"stroke_color": {{ role.foreground | floats }}}, "textured_options": {"stroke_color": {{ role.foreground | floats }}}}, "shaper_config": {"smooth_options": {"stroke_color": {{ role.foreground | floats }}}, "rough_options": {"stroke_color": {{ role.foreground | floats }}}}, "typewriter_config": {"text_style": {"color": {{ role.foreground | floats }}}}}}'
+
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "active-stroke-color"
+type = "numbers"
+factory = "(0.0, 0.0, 0.0, 1.0)"
+value = "{{ role.foreground | numbers }}"
+
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "colorpicker-color-1"
+type = "numbers"
+factory = "(0.0, 0.0, 0.0, 1.0)"
+value = "{{ role.foreground | numbers }}"
+
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "colorpicker-color-2"
+type = "numbers"
+factory = "(1.0, 1.0, 1.0, 1.0)"
+value = "{{ role.background | numbers }}"
+
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "colorpicker-color-4"
+type = "numbers"
+factory = "(0.597, 0.753, 0.941, 1.0)"
+value = "{{ palette.sky | numbers }}"
+
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "colorpicker-color-5"
+type = "numbers"
+factory = "(0.101, 0.371, 0.703, 1.0)"
+value = "{{ role.link | numbers }}"
+
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "colorpicker-color-6"
+type = "numbers"
+factory = "(0.148, 0.632, 0.41, 1.0)"
+value = "{{ role.success | numbers }}"
+
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "colorpicker-color-7"
+type = "numbers"
+factory = "(0.957, 0.757, 0.066, 1.0)"
+value = "{{ role.warning | numbers }}"
+
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "colorpicker-color-8"
+type = "numbers"
+factory = "(0.898, 0.378, 0.0, 1.0)"
+value = "{{ palette.peach | numbers }}"
+
+[[gsettings]]
+schema = "com.github.flxzt.rnote"
+key = "colorpicker-color-9"
+type = "numbers"
+factory = "(0.644, 0.113, 0.175, 1.0)"
+value = "{{ role.error | numbers }}"

@@ -1,0 +1,11 @@
+schema = 1
+description = "Complete imv configuration (imv has no include directive)"
+detect = "imv"
+
+[[render]]
+template = "config.j2"
+output = "config"
+
+[[link]]
+path = "imv/config"
+to = "config"

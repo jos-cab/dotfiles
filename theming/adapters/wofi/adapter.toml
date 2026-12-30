@@ -1,0 +1,11 @@
+schema = 1
+description = "Complete Wofi stylesheet"
+detect = "wofi"
+
+[[render]]
+template = "style.css.j2"
+output = "style.css"
+
+[[link]]
+path = "wofi/style.css"
+to = "style.css"

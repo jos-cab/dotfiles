@@ -1,5 +1,8 @@
 # Architecture decisions
 
+> Historical: describes the repository before December 2026, when `themes/` and
+> `themes/apply` were replaced by [`theming/`](../../theming/README.md).
+
 ## Scope
 
 Observed decisions only. This is not a refactor proposal. Evidence is static and uses `file:line`; unverified consequences are marked accordingly.

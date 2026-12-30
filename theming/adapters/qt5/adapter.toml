@@ -1,0 +1,29 @@
+schema = 1
+description = "Qt5 palette, style, icons and fonts through qt5ct"
+
+[options]
+style = "Fusion"  # the widget style plugin; Kvantum would be "kvantum" plus its own adapter
+
+[[requires]]
+path = "/usr/lib/qt/plugins/platformthemes/libqt5ct.so"
+package = "qt5ct"
+
+[[conflicts_env]]
+name = "QT_STYLE_OVERRIDE"
+reason = "it overrides the style chosen in qt5ct and qt6ct"
+
+[[render]]
+template = "palette.conf.j2"
+output = "palette.conf"
+
+# Rewritten on every apply: running Qt apps watch this file, not the palette.
+[[ini]]
+file = "qt5ct/qt5ct.conf"
+[ini.set.Appearance]
+custom_palette = "true"
+color_scheme_path = "{{ paths.current }}/palette.conf"
+icon_theme = "{{ icons.name }}"
+style = "{{ options.style }}"
+[ini.set.Fonts]
+general = "{{ fonts.ui | qt_font }}"
+fixed = "{{ fonts.mono | qt_font }}"

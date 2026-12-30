@@ -1,26 +1,15 @@
 #!/usr/bin/env bash
+# The old name of `sys-theme apply`. Paths such as themes/nord.conf still work.
 set -euo pipefail
 
-SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
-ROOT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
+sys_theme="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/theming/sys-theme"
 
-if [ "$#" -eq 0 ]; then
-    printf 'Usage: %s <theme|path/to/theme.conf>\n\nAvailable themes:\n' "$0"
-    printf '  %s\n' "$ROOT_DIR"/themes/*.conf | sed "s#${ROOT_DIR}/themes/##; s#\.conf##"
-    exit 0
-fi
-
-case "$1" in
-    -h|--help)
-        printf 'Usage: %s <theme|path/to/theme.conf>\n' "$0"
-        exit 0
+case "${1:-}" in
+    "")
+        printf 'Usage: %s <theme>\n\nAvailable themes:\n' "$(basename "$0")"
+        exec "$sys_theme" list
         ;;
-    */*|*.conf)
-        theme_file="$1"
-        ;;
-    *)
-        theme_file="$ROOT_DIR/themes/$1.conf"
-        ;;
+    -h|--help) exec "$sys_theme" --help ;;
+    *.conf) exec "$sys_theme" apply "$(basename "$1" .conf)" ;;
+    *) exec "$sys_theme" apply "$1" ;;
 esac
-
-exec "$ROOT_DIR/themes/apply" "$theme_file"

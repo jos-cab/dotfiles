@@ -1,0 +1,22 @@
+schema = 1
+description = "VS Code, through a small theme extension built from the palette"
+detect = "code"
+
+[[render]]
+template = "package.json.j2"
+output = "extension/package.json"
+
+[[render]]
+template = "theme.json.j2"
+output = "extension/theme.json"
+
+[[json]]
+file = "Code/User/settings.json"
+[json.set]
+"workbench.colorTheme" = '"Dotfiles {{ theme.id }}"'
+
+# VS Code ignores a folder that is merely copied next to its extensions, so
+# this packs the two files and installs them with VS Code's own command.
+[[reload]]
+command = ["{{ paths.adapter }}/install", "{{ paths.current }}/extension"]
+timeout = 60

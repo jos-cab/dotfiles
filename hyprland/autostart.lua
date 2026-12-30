@@ -23,6 +23,6 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --watch cliphist store")
 
 	-- AI / Development
-	hl.exec_cmd("headroom proxy --port 8787")
-	hl.exec_cmd("9router")
+	-- hl.exec_cmd("headroom proxy --port 8787")
+	-- hl.exec_cmd("9router")
 end)

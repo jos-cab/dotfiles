@@ -1,0 +1,19 @@
+schema = 1
+description = "KDE Frameworks apps such as Okular, which ignore the palette of qt6ct"
+restart = "KDE applications"
+
+[[render]]
+template = "scheme.colors.j2"
+output = "scheme.colors"
+
+[[link]]
+root = "data"
+path = "color-schemes/Dotfiles.colors"
+to = "scheme.colors"
+
+# Outside Plasma these apps use Breeze unless a scheme is named here. A scheme
+# chosen in the menu of one app is stored in its own file and still wins.
+[[ini]]
+file = "kdeglobals"
+[ini.set.UiSettings]
+ColorScheme = "Dotfiles"

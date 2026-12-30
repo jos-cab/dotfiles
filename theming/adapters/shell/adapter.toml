@@ -1,0 +1,12 @@
+schema = 1
+description = "Colours for zsh, its plugins and fzf, read by zsh/environment.zsh"
+detect = "zsh"
+restart = "open shells"
+
+[[render]]
+template = "theme.zsh.j2"
+output = "theme.zsh"
+
+[[link]]
+path = "zsh/theme.zsh"
+to = "theme.zsh"
