@@ -1,0 +1,33 @@
+#!/bin/bash
+# Open a popup, or close it if it is open: popup-toggle SCRIPT [ARG...]
+# SCRIPT is a file in this directory.
+#
+# "Open" means that some process of the popup is alive, whichever window it shows. All of
+# them inherit fd 9 with a lock on the state file, so the kernel drops the lock when the
+# last one ends, however it ends. They also share a process group, whose number is in the
+# file. Read the number only while the lock is held: otherwise it is from an old popup.
+#
+# fd 8 makes clicks wait for each other. A new popup keeps it until its number is written.
+
+target="$(dirname "$(readlink -f "$0")")/${1:?usage: popup-toggle SCRIPT [ARG...]}"
+state="${XDG_RUNTIME_DIR:-/tmp}/waybar-$1"
+shift
+
+exec 8>"$state.click" 9<>"$state.lock" || exit 1
+flock -w 5 8 || exit 1
+
+if flock -n 9; then
+    # shellcheck disable=SC2016 # expanded by the inner shell, the leader of the new group
+    setsid bash -c 'echo "$$" >"$1"; exec 8>&-; shift; exec "$@"' popup \
+        "$state.lock" "$target" "$@" >/dev/null 2>&1 &
+    status=0
+else
+    group=$(<"$state.lock")
+    kill -TERM -- "-$group" 2>/dev/null
+    flock -w 1 9 || { kill -KILL -- "-$group" 2>/dev/null; flock -w 1 9; }
+    status=$?
+fi
+
+# Before fd 8, or the next click could find this copy of the lock and see an open popup.
+exec 9>&-
+exit "$status"

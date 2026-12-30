@@ -1,19 +1,19 @@
 #!/bin/bash
 
-# Power menu using wofi
-SELECTION=$(echo -e "Shutdown\nReboot\nSleep\nLogout" | wofi --dmenu --prompt "Power Menu")
+# Power menu using wofi. Run it again to close it, also from a confirmation.
+if [ "$1" != --session ]; then
+  exec "$(dirname "$(readlink -f "$0")")/popup-toggle" power-menu.sh --session
+fi
+
+confirm() {
+  [ "$(printf 'Yes\nNo\n' | wofi --dmenu --prompt "Confirm $1?")" = "Yes" ]
+}
+
+SELECTION=$(printf 'Shutdown\nReboot\nSleep\nLogout\n' | wofi --dmenu --prompt "Power Menu")
 
 case $SELECTION in
-  "Shutdown")
-    echo -e "Yes\nNo" | wofi --dmenu --prompt "Confirm Shutdown?" | grep -q "Yes" && systemctl poweroff
-    ;;
-  "Reboot")
-    echo -e "Yes\nNo" | wofi --dmenu --prompt "Confirm Reboot?" | grep -q "Yes" && systemctl reboot
-    ;;
-  "Sleep")
-    echo -e "Yes\nNo" | wofi --dmenu --prompt "Confirm Sleep?" | grep -q "Yes" && systemctl suspend
-    ;;
-  "Logout")
-    echo -e "Yes\nNo" | wofi --dmenu --prompt "Confirm Logout?" | grep -q "Yes" && loginctl terminate-user "$(whoami)"
-    ;;
+  "Shutdown") confirm Shutdown && systemctl poweroff ;;
+  "Reboot") confirm Reboot && systemctl reboot ;;
+  "Sleep") confirm Sleep && systemctl suspend ;;
+  "Logout") confirm Logout && loginctl terminate-user "$(whoami)" ;;
 esac

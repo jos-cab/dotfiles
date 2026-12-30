@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Month calendar for the Waybar clock. Opened and closed by popup-toggle."""
+import calendar
+from datetime import date, timedelta
+
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+from gi.repository import Gdk, GLib, Gtk, GtkLayerShell
+
+FIRST_WEEKDAY = calendar.SUNDAY
+WEEKS = 6  # the most a month can span: with a fixed number the popup keeps its size
+
+# Colour names that every GTK3 theme defines, so the popup follows the desktop.
+CSS = b"""
+window { background: transparent; }
+#popup { background: @theme_bg_color; color: @theme_fg_color; border: 2px solid @theme_selected_bg_color; border-radius: 14px; }
+button { background: alpha(@theme_fg_color, 0.08); color: @theme_fg_color; border-radius: 8px; }
+button:hover { background: alpha(@theme_fg_color, 0.16); }
+#month { font-weight: bold; }
+.weekday { color: @theme_selected_bg_color; font-weight: bold; }
+.day { min-width: 34px; min-height: 28px; border-radius: 8px; }
+.outside { color: alpha(@theme_fg_color, 0.35); }
+.today { background: @theme_selected_bg_color; color: @theme_selected_fg_color; font-weight: bold; }
+"""
+
+
+def shift_month(month, offset):
+    """The first day of the month that is offset months from month."""
+    index = month.year * 12 + month.month - 1 + offset
+    # One year inside the limits of date, for the days of the neighbouring months.
+    index = min(max(index, 2 * 12), 9998 * 12 + 11)
+    return date(index // 12, index % 12 + 1, 1)
+
+
+def month_days(month):
+    """The days to show for a month: whole weeks, with the days around it."""
+    start = month - timedelta(days=(month.weekday() - FIRST_WEEKDAY) % 7)
+    return [start + timedelta(days=n) for n in range(WEEKS * 7)]
+
+
+class CalendarPopup(Gtk.Window):
+    def __init__(self):
+        super().__init__(type=Gtk.WindowType.TOPLEVEL)
+        GtkLayerShell.init_for_window(self)
+        GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
+        GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.ON_DEMAND)
+        for edge in (GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.RIGHT):
+            GtkLayerShell.set_anchor(self, edge, True)
+            GtkLayerShell.set_margin(self, edge, 10)
+        self.set_title("Calendar")
+        self.set_resizable(False)
+        self.connect("destroy", Gtk.main_quit)
+        self.connect("key-press-event", self.key_pressed)
+
+        css = Gtk.CssProvider()
+        css.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            self.get_screen(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        root.set_border_width(14)
+        frame = Gtk.EventBox(name="popup")
+        frame.add(root)
+        self.add(frame)
+
+        header = Gtk.Box(spacing=6)
+        root.pack_start(header, False, False, 0)
+        self.header = Gtk.Label(name="month", xalign=0)
+        self.header.set_width_chars(14)  # "September 2026", so that the buttons do not move
+        header.pack_start(self.header, True, True, 0)
+        for label, tip, action in (
+            ("\U000f0141", "Previous month", lambda _: self.move(-1)),
+            ("Today", "Current month", lambda _: self.show_today()),
+            ("\U000f0142", "Next month", lambda _: self.move(1)),
+        ):
+            button = Gtk.Button(label=label, tooltip_text=tip)
+            button.connect("clicked", action)
+            header.pack_start(button, False, False, 0)
+
+        grid = Gtk.Grid(column_homogeneous=True, column_spacing=2, row_spacing=2)
+        root.pack_start(grid, False, False, 0)
+        for column in range(7):
+            weekday = Gtk.Label(label=calendar.day_abbr[(FIRST_WEEKDAY + column) % 7])
+            weekday.get_style_context().add_class("weekday")
+            grid.attach(weekday, column, 0, 1, 1)
+        self.days = []
+        for index in range(WEEKS * 7):
+            day = Gtk.Label()
+            day.get_style_context().add_class("day")
+            grid.attach(day, index % 7, 1 + index // 7, 1, 1)
+            self.days.append(day)
+
+        self.today = date.today()
+        self.month = self.today.replace(day=1)
+        self.refresh()
+        self.show_all()
+        GLib.timeout_add_seconds(5, self.check_date)
+
+    def move(self, offset):
+        self.month = shift_month(self.month, offset)
+        self.refresh()
+
+    def show_today(self):
+        self.today = date.today()
+        self.month = self.today.replace(day=1)
+        self.refresh()
+
+    def check_date(self):
+        """After midnight, move the highlight; follow the month if it was the current one."""
+        if date.today() != self.today:
+            if self.month == self.today.replace(day=1):
+                self.show_today()
+            else:
+                self.today = date.today()
+                self.refresh()
+        return True
+
+    def key_pressed(self, _, event):
+        if event.keyval == Gdk.KEY_Escape:
+            self.destroy()
+            return True
+        return False
+
+    def refresh(self):
+        self.header.set_text(f"{calendar.month_name[self.month.month]} {self.month.year}")
+        for label, day in zip(self.days, month_days(self.month)):
+            inside = (day.year, day.month) == (self.month.year, self.month.month)
+            label.set_text(str(day.day))
+            style = label.get_style_context()
+            for name, wanted in (("outside", not inside), ("today", inside and day == self.today)):
+                (style.add_class if wanted else style.remove_class)(name)
+
+
+if __name__ == "__main__":
+    CalendarPopup()
+    Gtk.main()

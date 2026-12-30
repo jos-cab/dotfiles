@@ -51,10 +51,10 @@
     "spacing": 10
   },
   "clock": {
-    "format": "{:%H:%M}",
-    "format-alt": "{:%d-%m-%Y}",
-    "tooltip-format": "<tt>{calendar}</tt>",
-    "locale": "C"
+    "format": "{:%d-%m %H:%M}",
+    "tooltip": false,
+    "locale": "C",
+    "on-click": "~/.config/waybar/scripts/popup-toggle calendar-popup"
   },
   "cpu": {
     "interval": 5,
@@ -84,15 +84,18 @@
   },
   // No "interface": Waybar follows the one with the default route.
   "network": {
-    "interval": 10,
-    "format-ethernet": "\udb80\ude00",
-    "format-wifi": "\udb81\udda9 {signalStrength}%",
-    "format-linked": "\udb83\udc9b",
-    "format-disconnected": "\udb83\udc9b",
+    "interval": 2, // The rates are the average of this time, in bytes per second
+    // No "max-length": with it GTK cuts this text, and not the window title, if space is short
+    "format-ethernet": "\udb80\ude00 ↓{bandwidthDownBytesCompact:>} ↑{bandwidthUpBytesCompact:>}",
+    "format-wifi": "\udb81\udda9 {signalStrength}% ↓{bandwidthDownBytesCompact:>} ↑{bandwidthUpBytesCompact:>} {essid}",
+    "format-linked": "\udb83\udc9b No address",
+    "format-disconnected": "\udb83\udc9b Offline",
+    "format-disabled": "\udb83\udc9b Wi-Fi off",
     "tooltip-format-ethernet": "{ifname}: {ipaddr}\nDown {bandwidthDownBytes}, up {bandwidthUpBytes}",
     "tooltip-format-wifi": "{essid} ({ifname}): {ipaddr}\nDown {bandwidthDownBytes}, up {bandwidthUpBytes}",
     "tooltip-format-linked": "{ifname}: no address",
     "tooltip-format-disconnected": "Not connected",
+    "tooltip-format-disabled": "Not connected, Wi-Fi is turned off",
     "on-click": "kitty -e nmtui"
   },
   // Not "mpris": that module keeps the last title when a player stops but stays open
@@ -110,7 +113,7 @@
     "format-bluetooth": "{icon} \udb80\udcaf {volume}% {format_source}",
     "format-bluetooth-muted": "\udb81\udf5f \udb80\udcaf {format_source}",
     "format-muted": "\udb81\udf5f {format_source}",
-    "format-source": "\udb80\udf6c",
+    "format-source": "\udb80\udf6c {volume}%",
     "format-source-muted": "\udb80\udf6d",
     "format-icons": {
       "headphone": "\udb80\udecb",

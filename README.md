@@ -169,8 +169,9 @@ These tools are not required by the core desktop configuration.
 ### Waybar
 
 -   CPU, memory, and temperature monitoring
--   Audio controls and system tray
--   Date and time
+-   Output and microphone volume, network usage, and system tray
+-   Date and time, with a month calendar on click
+-   Power menu that a second click closes, also from a confirmation
 -   Workspaces module
 -   Colours and font from the active theme
 -   Optional centered application dock (`dock.jsonc` / `dock.css`) with terminal, file manager, browser, Discord, and Spotify launchers

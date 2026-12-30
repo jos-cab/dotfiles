@@ -19,6 +19,7 @@ bash -n install.sh theme \
   hyprland/scripts/system-update/lib/cleanup.sh \
   hyprland/scripts/system-update/lib/menu.sh \
   waybar/scripts/media-popup-toggle \
+  waybar/scripts/popup-toggle \
   waybar/scripts/power-menu.sh \
   waybar/scripts/power-confirm.sh \
   waybar/scripts/reboot-confirm.sh
@@ -29,7 +30,8 @@ Result: OK.
 ## Python Syntax
 
 ```sh
-python3 -m py_compile waybar/scripts/media-popup waybar/scripts/media-status
+python3 -m py_compile waybar/scripts/media-popup waybar/scripts/media-status \
+  waybar/scripts/calendar-popup
 ```
 
 Result: OK.
@@ -59,6 +61,15 @@ sed -E 's@//.*$@@; s@/\*([^*]|\*[^/])*\*/@@g' waybar/dock.jsonc | jq empty
 ```
 
 Result: OK.
+
+## Waybar Popups
+
+```sh
+python3 tests/waybar_popup_test.py
+```
+
+Result: OK. Power menu instances and calendar dates. Stand-ins for `wofi`, `systemctl`
+and `loginctl`: no window opens and no power action runs.
 
 ## Waybar Media
 

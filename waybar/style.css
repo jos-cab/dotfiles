@@ -216,6 +216,7 @@ tooltip label {
 
 /* No network */
 #network.disconnected,
+#network.disabled,
 #network.linked {
 	color: @error;
 }
